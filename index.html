@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffeeholic House + Koji Sake & Wine — P&L Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:         #0c0b09;
+    --bg2:        #141210;
+    --bg3:        #1a1714;
+    --border:     #2a2318;
+    --border2:    #3a3020;
+    --gold:       #b08840;
+    --gold-dim:   #d4a855;
+    --gold-text:  #d4a855;
+    --cream:      #f0e8d5;
+   
+    --dim:        #55483a;
+    --green:      #4a9966;
+    --green-bg:   #0a1f12;
+    --green-brd:  #1e5533;
+    --green-hi:   #5dba80;
+    --red:        #c04444;
+    --red-bg:     #1f0a0a;
+    --red-brd:    #552020;
+    --red-hi:     #e05555;
+    --blue:       #7a7acc;
+    --blue-bg:    #0e0e1f;
+    --blue-brd:   #2a2a55;
+    --blue-hi:    #9a9aee;
+    --coffee-acc: #5a9e6a;
+    --sake-acc:   #8080cc;
+  }
+
+  html { font-size: 18px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── Noise texture overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── Header ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(12,11,9,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border2);
+    padding: 0 40px;
+  }
+
+  .header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 0 0;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    color: var(--cream);
+    margin-bottom: 16px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold-text);
+  }
+
+  /* ── Nav tabs ── */
+  nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: -1px;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--dim);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    padding: 8px 20px;
+    text-transform: uppercase;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  nav button:hover { color: var(--muted); }
+  nav button.active { color: var(--gold-text); border-bottom-color: var(--gold); }
+
+  /* ── Main content ── */
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 40px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tab-panel { display: none; flex-direction: column; gap: 20px; }
+  .tab-panel.active { display: flex; }
+
+  /* ── Banner ── */
+  .banner {
+    border-radius: 10px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .banner.positive { background: var(--green-bg); border: 1px solid var(--green-brd); }
+  .banner.negative { background: var(--red-bg);   border: 1px solid var(--red-brd);   }
+
+  .banner-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .banner.positive .banner-label { color: var(--green); }
+  .banner.negative .banner-label { color: var(--red); }
+
+  .banner-value {
+    font-size: 44px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+  .banner.positive .banner-value { color: var(--green-hi); }
+  .banner.negative .banner-value { color: var(--red-hi); }
+
+  .banner-value sup {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 4px;
+    letter-spacing: 0;
+  }
+
+  .banner-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+  .banner-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .banner-stat-value { font-size: 20px; font-weight: 400; color: var(--gold-text); }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* ── Grid layouts ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── Space split bar ── */
+  .split-bar {
+    display: flex;
+    border-radius: 4px;
+    overflow: hidden;
+    height: 32px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border2);
+  }
+  .split-coffee {
+    background: #213a21;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: #7acc7a;
+    transition: width 0.2s;
+    overflow: hidden; white-space: nowrap;
+  }
+  .split-sake {
+    background: #21213a;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: #7a7acc;
+    transition: width 0.2s;
+    overflow: hidden; white-space: nowrap;
+  }
+
+  /* ── Sliders ── */
+  .slider-row { margin-bottom: 12px; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .slider-label { font-size: 15px; color: var(--muted); }
+  .slider-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--gold-text);
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border2);
+    outline: none;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--gold-dim);
+  }
+  input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+    background: var(--gold-text);
+  }
+
+  /* ── Concept cards ── */
+  .concept-card {
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: var(--bg2);
+  }
+  .concept-card.coffee-card { border: 1px solid #263826; }
+  .concept-card.sake-card   { border: 1px solid #262638; }
+
+  .concept-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .concept-net { font-size: 30px; font-weight: 300; }
+  .concept-net.positive { color: var(--green-hi); }
+  .concept-net.negative { color: var(--red-hi); }
+  .concept-be { text-align: right; }
+  .concept-be-num { font-size: 24px; font-weight: 400; }
+  .concept-be-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .concept-rows { border-top: 1px solid var(--border); padding-top: 10px; }
+  .concept-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .concept-row-label { font-size: 14px; color: var(--muted); }
+  .concept-row-value { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--gold-dim); }
+
+  /* ── Break-even detail ── */
+  .be-section {
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .be-section.coffee { background: #0a1a0a; border: 1px solid #1e4422; }
+  .be-section.sake   { background: #0a0a1a; border: 1px solid #22224a; }
+
+  .be-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .be-section.coffee .be-title { color: var(--coffee-acc); }
+  .be-section.sake .be-title   { color: var(--sake-acc); }
+
+  .be-status { font-size: 17px; margin-bottom: 10px; }
+  .be-meta { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--dim); line-height: 1.6; }
+
+  /* ── Tiles ── */
+  .tile {
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--bg);
+  }
+  .tile.neutral { border: 1px solid var(--border2); }
+  .tile.positive { border: 1px solid var(--green-brd); }
+  .tile.negative { border: 1px solid var(--red-brd); }
+  .tile-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .tile-value { font-size: 26px; font-weight: 300; }
+  .tile.neutral .tile-value { color: var(--gold-text); }
+  .tile.positive .tile-value { color: var(--green-hi); }
+  .tile.negative .tile-value { color: var(--red-hi); }
+
+  /* ── P&L rows ── */
+  .pl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .pl-row-label { font-size: 15px; color: var(--muted); }
+  .pl-row-value { font-family: 'DM Mono', monospace; font-size: 15px; color: #c0a060; }
+  .pl-row.pl-income .pl-row-value { color: var(--green-hi); }
+  .pl-row.pl-total { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .pl-row.pl-total .pl-row-label { color: var(--cream); font-weight: 600; }
+
+  /* ── Staff cards ── */
+  .staff-entry {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .staff-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .staff-role-input {
+    background: transparent;
+    border: none;
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+    width: 65%;
+  }
+  .staff-remove {
+    background: none; border: none;
+    color: var(--red-brd); cursor: pointer;
+    font-size: 22px; line-height: 1;
+    transition: color 0.15s;
+  }
+  .staff-remove:hover { color: var(--red-hi); }
+
+  .staff-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .staff-field label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .staff-field input[type=number] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    padding: 5px 8px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .staff-field input[type=number]:focus { border-color: var(--gold-dim); }
+  .staff-cost {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .add-role-btn {
+    background: none;
+    border: 1px dashed var(--border2);
+    border-radius: 8px;
+    color: var(--gold-dim);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    padding: 9px;
+    text-transform: uppercase;
+    width: 100%;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .add-role-btn:hover { border-color: var(--gold); color: var(--gold-text); }
+
+  /* ── Break-even card ── */
+  .be-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .be-tile {
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .be-tile.ok { border: 1px solid var(--green-brd); }
+  .be-tile.bad { border: 1px solid var(--red-brd); }
+  .be-tile-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .be-tile-value { font-size: 30px; font-weight: 300; }
+  .be-tile.ok .be-tile-value { color: var(--green-hi); }
+  .be-tile.bad .be-tile-value { color: var(--red-hi); }
+  .be-tile-unit { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--dim); }
+
+  .note { font-size: 15px; color: var(--gold-dim); font-style: italic; margin-top: 8px; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── Fade-in ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .tab-panel.active { animation: fadeUp 0.25s ease both; }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    header { padding: 0 16px; }
+    main { padding: 20px 16px 60px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    nav button { padding: 8px 12px; font-size: 10px; }
+    h1 { font-size: 22px; }
+    .banner-value { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-eyebrow" id="headerEyebrow">Dual Concept — 4,000 SF</div>
+    <h1>Coffeeholic House + <em>Koji Sake &amp; Wine</em></h1>
+    <nav>
+      <button class="active" data-tab="overview">Overview</button>
+      <button data-tab="coffee">Coffee</button>
+      <button data-tab="sake">Koji Sake &amp; Wine</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══════════════ OVERVIEW ══════════════ -->
+  <div class="tab-panel active" id="tab-overview">
+
+    <!-- Banner -->
+    <div class="banner" id="combinedBanner">
+      <div>
+        <div class="banner-label" id="bannerLabel">Combined Monthly Net</div>
+        <div class="banner-value" id="combinedNet">—<sup>/mo</sup></div>
+      </div>
+      <div class="banner-stats">
+        <div><div class="banner-stat-label">Annual Net</div><div class="banner-stat-value" id="annualNet">—</div></div>
+        <div><div class="banner-stat-label">Coffee Net</div><div class="banner-stat-value" id="ovCoffeeNet">—</div></div>
+        <div id="ovSakeNetWrap"><div class="banner-stat-label">Koji Sake &amp; Wine Net</div><div class="banner-stat-value" id="ovSakeNet">—</div></div>
+        <div><div class="banner-stat-label">Total Workers</div><div class="banner-stat-value" id="ovWorkers">—</div></div>
+        <div>
+          <div class="banner-stat-label">Koji Sake &amp; Wine</div>
+          <button id="sakeToggleBtn" onclick="toggleSake()" style="
+            margin-top:4px;
+            display:flex;align-items:center;gap:8px;
+            background:none;border:1px solid var(--blue-brd);
+            border-radius:20px;padding:5px 14px;cursor:pointer;
+            font-family:'DM Mono',monospace;font-size:11px;
+            color:var(--blue-hi);letter-spacing:0.1em;
+            transition:all 0.2s;
+          ">
+            <span id="sakeToggleDot" style="width:8px;height:8px;border-radius:50%;background:var(--blue-hi);display:inline-block;transition:background 0.2s;"></span>
+            <span id="sakeToggleText">ON</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Space split -->
+    <div class="card sake-only">
+      <div class="card-title" style="color:var(--gold)">Space Split</div>
+      <div class="split-bar">
+        <div class="split-coffee" id="splitBarCoffee">Coffee</div>
+        <div class="split-sake" id="splitBarSake">Koji</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Koji Sake &amp; Wine share of space (%)</span>
+          <span class="slider-value" id="splitPctLabel">50%</span>
+        </div>
+        <input type="range" min="0" max="100" step="5" value="50" id="splitPct">
+      </div>
+    </div>
+
+    <!-- Concept cards -->
+    <div class="grid-2">
+      <div class="concept-card coffee-card">
+        <div class="card-title" style="color:var(--coffee-acc)">Coffeeholic House &nbsp;<span id="coffeeSFLabel" style="color:var(--dim);font-size: 12px"></span></div>
+        <div class="concept-header">
+          <div>
+            <div class="banner-stat-label">Net/mo</div>
+            <div class="concept-net" id="ovCoffeeNetCard">—</div>
+          </div>
+          <div class="concept-be">
+            <div class="concept-be-label">Break-even</div>
+            <div class="concept-be-num" id="ovCoffeeBE" style="color:var(--green-hi)">—</div>
+            <div style="font-family:'DM Mono',monospace;font-size: 12px;color:var(--dim)">cups/day (you: <span id="ovCoffeeCups">200</span>)</div>
+          </div>
+        </div>
+        <div class="concept-rows" id="coffeeConceptRows"></div>
+      </div>
+      <div class="concept-card sake-card sake-only">
+        <div class="card-title" style="color:var(--sake-acc)">Koji Sake &amp; Wine &nbsp;<span id="sakeSFLabel" style="color:var(--dim);font-size: 12px"></span></div>
+        <div class="concept-header">
+          <div>
+            <div class="banner-stat-label">Net/mo</div>
+            <div class="concept-net" id="ovSakeNetCard">—</div>
+          </div>
+          <div class="concept-be">
+            <div class="concept-be-label">Break-even</div>
+            <div class="concept-be-num" id="ovSakeBE" style="color:var(--blue-hi)">—</div>
+            <div style="font-family:'DM Mono',monospace;font-size: 12px;color:var(--dim)">drinks/day (you: <span id="ovSakeDrinks">60</span>)</div>
+          </div>
+        </div>
+        <div class="concept-rows" id="sakeConceptRows"></div>
+      </div>
+    </div>
+
+    <!-- Break-even details: Coffee first, then Sake -->
+    <div class="be-section coffee">
+      <div class="be-title">Coffeeholic House — Break-Even Detail</div>
+      <div class="grid-3" style="margin-bottom:14px">
+        <div class="tile neutral"><div class="tile-label">Fixed costs/mo</div><div class="tile-value" id="coffeeFixed">—</div></div>
+        <div class="tile neutral"><div class="tile-label">Contrib. per cup</div><div class="tile-value" id="coffeeContrib">—</div></div>
+        <div class="tile" id="coffeeBETile"><div class="tile-label">Break-even cups/day</div><div class="tile-value" id="coffeeBEVal">—</div></div>
+      </div>
+      <div class="be-status" id="coffeeBeStatus"></div>
+      <div class="be-meta" id="coffeeBeMetaSub"></div>
+    </div>
+
+    <div class="be-section sake sake-only">
+      <div class="be-title">Koji Sake &amp; Wine — Break-Even Detail</div>
+      <div class="grid-3" style="margin-bottom:14px">
+        <div class="tile neutral"><div class="tile-label">Fixed costs/mo</div><div class="tile-value" id="sakeFixed">—</div></div>
+        <div class="tile neutral"><div class="tile-label">Contrib. per drink</div><div class="tile-value" id="sakeContrib">—</div></div>
+        <div class="tile" id="sakeBETile"><div class="tile-label">Break-even drinks/day</div><div class="tile-value" id="sakeBEVal">—</div></div>
+      </div>
+      <div class="be-status" id="sakeBeStatus"></div>
+      <div class="be-meta" id="sakeBeMetaSub"></div>
+    </div>
+
+  </div><!-- /overview -->
+
+  <!-- ══════════════ COFFEE ══════════════ -->
+  <div class="tab-panel" id="tab-coffee">
+    <div class="grid-2">
+      <div class="col">
+        <div class="card">
+          <div class="card-title" style="color:var(--coffee-acc)">Revenue &amp; Hours</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Cups per day</span><span class="slider-value" id="coffeeCupsLabel">200</span></div>
+            <input type="range" min="50" max="600" step="10" value="200" id="coffeeCups">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Avg ticket ($)</span><span class="slider-value" id="coffeeTicketLabel">$6.00</span></div>
+            <input type="range" min="3" max="12" step="0.25" value="6" id="coffeeTicket">
+          </div>
+          <div style="height:4px;border-top:1px solid var(--border);margin:8px 0 12px"></div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Hours open per day</span><span class="slider-value" id="coffeeHoursLabel">10 hrs</span></div>
+            <input type="range" min="4" max="18" step="1" value="10" id="coffeeHoursOpen">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Days open per week</span><span class="slider-value" id="coffeeDaysLabel">7 days</span></div>
+            <input type="range" min="1" max="7" step="1" value="7" id="coffeeDaysWeek">
+          </div>
+          <div class="note" id="coffeeRevNote"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--coffee-acc)">Costs</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">COGS (% of revenue)</span><span class="slider-value" id="coffeeCOGSLabel">28%</span></div>
+            <input type="range" min="20" max="45" step="1" value="28" id="coffeeCOGS">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Franchise royalty (%)</span><span class="slider-value" id="coffeeRoyaltyLabel">4%</span></div>
+            <input type="range" min="0" max="10" step="0.5" value="4" id="coffeeRoyalty">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Utilities ($/mo)</span><span class="slider-value" id="coffeeUtilsLabel">$1,200</span></div>
+            <input type="range" min="300" max="4000" step="100" value="1200" id="coffeeUtils">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Misc ($/mo)</span><span class="slider-value" id="coffeeMiscLabel">$500</span></div>
+            <input type="range" min="0" max="2000" step="100" value="500" id="coffeeMisc">
+          </div>
+        </div>
+        <div class="card" id="coffeePLCard">
+          <div class="card-title" style="color:var(--coffee-acc)">P&amp;L</div>
+          <div id="coffeePLRows"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" id="coffeeStaffCard">
+          <div class="card-title" style="color:var(--coffee-acc)" id="coffeeStaffTitle">Coffee Staffing</div>
+          <div class="note" id="coffeeStaffNote"></div>
+          <div style="height:10px"></div>
+          <div id="coffeeStaffList"></div>
+          <button class="add-role-btn" onclick="addStaff('coffee')">+ Add Role</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--coffee-acc)">Break-Even</div>
+          <div class="be-grid">
+            <div class="be-tile" id="coffeeBETile1"><div class="be-tile-label">Break-even</div><div class="be-tile-value" id="coffeeBENum1">—</div><div class="be-tile-unit">cups/day</div></div>
+            <div class="be-tile" id="coffeeBETile2"><div class="be-tile-label">Your target</div><div class="be-tile-value" id="coffeeBENum2">—</div><div class="be-tile-unit">cups/day</div></div>
+          </div>
+          <div id="coffeeBEMsg" style="font-size: 15px;margin-bottom:6px"></div>
+          <div id="coffeeBEExtra" style="font-family:'DM Mono',monospace;font-size: 13px;color:var(--dim)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SAKE ══════════════ -->
+  <div class="tab-panel" id="tab-sake">
+    <div class="grid-2">
+      <div class="col">
+        <div class="card">
+          <div class="card-title" style="color:var(--sake-acc)">Revenue &amp; Hours</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Drinks per day</span><span class="slider-value" id="sakeDrinksLabel">60</span></div>
+            <input type="range" min="10" max="300" step="5" value="60" id="sakeDrinks">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Avg ticket ($)</span><span class="slider-value" id="sakeTicketLabel">$22</span></div>
+            <input type="range" min="10" max="60" step="1" value="22" id="sakeTicket">
+          </div>
+          <div style="height:4px;border-top:1px solid var(--border);margin:8px 0 12px"></div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Hours open per day</span><span class="slider-value" id="sakeHoursLabel">6 hrs</span></div>
+            <input type="range" min="2" max="14" step="1" value="6" id="sakeHoursOpen">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Days open per week</span><span class="slider-value" id="sakeDaysLabel">5 days</span></div>
+            <input type="range" min="1" max="7" step="1" value="5" id="sakeDaysWeek">
+          </div>
+          <div class="note" id="sakeRevNote"></div>
+          <div class="note">Avg ticket includes glasses, flights, and bottles</div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--sake-acc)">Costs</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">COGS (% of revenue)</span><span class="slider-value" id="sakeCOGSLabel">35%</span></div>
+            <input type="range" min="25" max="55" step="1" value="35" id="sakeCOGS">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Utilities ($/mo)</span><span class="slider-value" id="sakeUtilsLabel">$800</span></div>
+            <input type="range" min="300" max="3000" step="100" value="800" id="sakeUtils">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Misc ($/mo)</span><span class="slider-value" id="sakeMiscLabel">$400</span></div>
+            <input type="range" min="0" max="2000" step="100" value="400" id="sakeMisc">
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--sake-acc)">P&amp;L</div>
+          <div id="sakePLRows"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-title" style="color:var(--sake-acc)" id="sakeStaffTitle">Koji Sake &amp; Wine Staffing</div>
+          <div class="note" id="sakeStaffNote"></div>
+          <div style="height:10px"></div>
+          <div id="sakeStaffList"></div>
+          <button class="add-role-btn" onclick="addStaff('sake')">+ Add Role</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--sake-acc)">Break-Even</div>
+          <div class="be-grid">
+            <div class="be-tile" id="sakeBETile1"><div class="be-tile-label">Break-even</div><div class="be-tile-value" id="sakeBENum1">—</div><div class="be-tile-unit">drinks/day</div></div>
+            <div class="be-tile" id="sakeBETile2"><div class="be-tile-label">Your target</div><div class="be-tile-value" id="sakeBENum2">—</div><div class="be-tile-unit">drinks/day</div></div>
+          </div>
+          <div id="sakeBEMsg" style="font-size: 15px;margin-bottom:6px"></div>
+          <div id="sakeBEExtra" style="font-family:'DM Mono',monospace;font-size: 13px;color:var(--dim)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SETTINGS ══════════════ -->
+  <div class="tab-panel" id="tab-settings">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="color:var(--gold)">Lease</div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Square feet to rent</span><span class="slider-value" id="sqftLabel">4,000 SF</span></div>
+          <input type="range" min="500" max="8000" step="100" value="4000" id="totalSqft">
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Base rent ($/SF)</span><span class="slider-value" id="baseRentLabel">$2.60</span></div>
+          <input type="range" min="1.5" max="5" step="0.05" value="2.60" id="baseRent">
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">NNN ($/SF)</span><span class="slider-value" id="nnnLabel">$0.50</span></div>
+          <input type="range" min="0" max="1.5" step="0.05" value="0.50" id="nnn">
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Koji share of space (%)</span><span class="slider-value" id="splitPctLabel2">50%</span></div>
+          <input type="range" min="0" max="100" step="5" value="50" id="splitPct2">
+        </div>
+        <div class="note" id="settingsRentNote"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--gold)">SBA Loan</div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Loan amount</span><span class="slider-value" id="loanAmtLabel">$700,000</span></div>
+          <input type="range" min="200000" max="1500000" step="25000" value="700000" id="loanAmt">
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Interest rate (%)</span><span class="slider-value" id="loanRateLabel">9%</span></div>
+          <input type="range" min="5" max="14" step="0.25" value="9" id="loanRate">
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Term (years)</span><span class="slider-value" id="loanYearsLabel">30 yrs</span></div>
+          <input type="range" min="10" max="30" step="5" value="30" id="loanYears">
+        </div>
+        <div class="note" id="settingsLoanNote"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────
+const fmt = n => n < 0
+  ? `-$${Math.abs(Math.round(n)).toLocaleString()}`
+  : `$${Math.round(n).toLocaleString()}`;
+const fmtD = n => `$${n.toFixed(2)}`;
+const $ = id => document.getElementById(id);
+
+function loanPayment(p, annualRate, years) {
+  const r = annualRate / 12, n = years * 12;
+  return (p * r * Math.pow(1+r,n)) / (Math.pow(1+r,n) - 1);
+}
+
+// ── State ─────────────────────────────────────────────────
+const S = {
+  totalSqft: 4000, baseRent: 2.60, nnn: 0.50, splitPct: 50,
+  loanAmt: 700000, loanRate: 9, loanYears: 30,
+  sakeEnabled: true,
+  coffeeCups: 200, coffeeTicket: 6, coffeeCOGS: 28, coffeeRoyalty: 4, coffeeUtils: 1200, coffeeMisc: 500,
+  coffeeHoursOpen: 10, coffeeDaysWeek: 7,
+  sakeDrinks: 60, sakeTicket: 22, sakeCOGS: 35, sakeUtils: 800, sakeMisc: 400,
+  sakeHoursOpen: 6, sakeDaysWeek: 5,
+  coffeeStaff: [
+    { role: "Barista (PT)", count: 4, wage: 16, hours: 25 },
+    { role: "Shift Lead (PT)", count: 2, wage: 20, hours: 25 },
+  ],
+  sakeStaff: [
+    { role: "Server (PT)", count: 2, wage: 16, hours: 25 },
+    { role: "Bar Lead (PT)", count: 1, wage: 20, hours: 25 },
+  ],
+};
+
+// ── Calc ──────────────────────────────────────────────────
+function calc() {
+  const rpsf = S.baseRent + S.nnn;
+  const totalRent = S.totalSqft * rpsf;
+  const debt = loanPayment(S.loanAmt, S.loanRate/100, S.loanYears);
+  const effectiveSplitPct = S.sakeEnabled ? S.splitPct : 0;
+  const sakeSF = S.totalSqft * (effectiveSplitPct/100);
+  const coffeeSF = S.totalSqft - sakeSF;
+  const sakeRent = sakeSF * rpsf;
+  const coffeeRent = coffeeSF * rpsf;
+  const coffeeDebt = debt * (coffeeSF / S.totalSqft);
+  const sakeDebt = debt * (sakeSF / S.totalSqft);
+
+  const coffeeDaysMonth = (S.coffeeDaysWeek / 7) * 30.4;
+  const sakeDaysMonth   = (S.sakeDaysWeek   / 7) * 30.4;
+
+  const coffeeRev = S.coffeeCups * S.coffeeTicket * coffeeDaysMonth;
+  const coffeeCOGS = coffeeRev * (S.coffeeCOGS/100);
+  const coffeeRoyaltyAmt = coffeeRev * (S.coffeeRoyalty/100);
+  const coffeeLabor = S.coffeeStaff.reduce((a,r) => a + r.count*r.wage*r.hours*4.33, 0) * 1.12;
+  const coffeeCosts = coffeeRent + coffeeDebt + coffeeCOGS + coffeeRoyaltyAmt + coffeeLabor + S.coffeeUtils + S.coffeeMisc;
+  const coffeeNet = coffeeRev - coffeeCosts;
+
+  const sakeRev = S.sakeEnabled ? S.sakeDrinks * S.sakeTicket * sakeDaysMonth : 0;
+  const sakeCOGS = S.sakeEnabled ? sakeRev * (S.sakeCOGS/100) : 0;
+  const sakeLabor = S.sakeEnabled ? S.sakeStaff.reduce((a,r) => a + r.count*r.wage*r.hours*4.33, 0) * 1.12 : 0;
+  const sakeCosts = S.sakeEnabled ? sakeRent + sakeDebt + sakeCOGS + sakeLabor + S.sakeUtils + S.sakeMisc : 0;
+  const sakeNet = S.sakeEnabled ? sakeRev - sakeCosts : 0;
+
+  const sakeFixed = sakeRent + sakeDebt + (S.sakeEnabled ? sakeLabor + S.sakeUtils + S.sakeMisc : 0);
+  const sakeContrib = S.sakeTicket * (1 - S.sakeCOGS/100);
+  const sakeBE = Math.ceil(sakeFixed / (sakeContrib * sakeDaysMonth));
+
+  const coffeeFixed = coffeeRent + coffeeDebt + coffeeRoyaltyAmt + coffeeLabor + S.coffeeUtils + S.coffeeMisc;
+  const coffeeContrib = S.coffeeTicket * (1 - S.coffeeCOGS/100);
+  const coffeeBE = Math.ceil(coffeeFixed / (coffeeContrib * coffeeDaysMonth));
+
+  return {
+    totalRent, debt, coffeeSF, sakeSF, coffeeRent, sakeRent, coffeeDebt, sakeDebt,
+    coffeeRev, coffeeCOGS, coffeeRoyaltyAmt, coffeeLabor, coffeeCosts, coffeeNet,
+    coffeeFixed, coffeeContrib, coffeeBE, coffeeDaysMonth,
+    sakeRev, sakeCOGS, sakeLabor, sakeCosts, sakeNet,
+    sakeFixed, sakeContrib, sakeBE, sakeDaysMonth,
+    combined: coffeeNet + sakeNet,
+    coffeeWorkers: S.coffeeStaff.reduce((a,r)=>a+r.count,0),
+    sakeWorkers: S.sakeStaff.reduce((a,r)=>a+r.count,0),
+  };
+}
+
+// ── Render ────────────────────────────────────────────────
+function render() {
+  const C = calc();
+
+  // Header
+  $('headerEyebrow').textContent = S.sakeEnabled
+    ? `Dual Concept — ${S.totalSqft.toLocaleString()} SF`
+    : `Coffee Only — ${S.totalSqft.toLocaleString()} SF`;
+
+  // Toggle button state
+  const btn = $('sakeToggleBtn');
+  const dot = $('sakeToggleDot');
+  $('sakeToggleText').textContent = S.sakeEnabled ? 'ON' : 'OFF';
+  btn.style.borderColor = S.sakeEnabled ? 'var(--blue-brd)' : 'var(--border2)';
+  btn.style.color = S.sakeEnabled ? 'var(--blue-hi)' : 'var(--dim)';
+  dot.style.background = S.sakeEnabled ? 'var(--blue-hi)' : 'var(--dim)';
+
+  // Show/hide sake-only sections
+  const sakeOnlySections = ['ovSakeNetWrap','sakeCardSection','sakeBESection','splitSection'];
+  ['ovSakeNetWrap'].forEach(id => {
+    const el = $(id); if(el) el.style.display = S.sakeEnabled ? '' : 'none';
+  });
+  const sakeSections = document.querySelectorAll('.sake-only');
+  sakeSections.forEach(el => el.style.display = S.sakeEnabled ? '' : 'none');
+
+  // Banner label
+  $('bannerLabel').textContent = S.sakeEnabled ? 'Combined Monthly Net' : 'Coffee Only — Monthly Net';
+
+  // Banner
+  const banner = $('combinedBanner');
+  banner.className = 'banner ' + (C.combined >= 0 ? 'positive' : 'negative');
+  $('combinedNet').innerHTML = fmt(C.combined) + '<sup>/mo</sup>';
+  $('annualNet').textContent = fmt(C.combined * 12);
+  $('ovCoffeeNet').textContent = fmt(C.coffeeNet);
+  $('ovSakeNet').textContent = fmt(C.sakeNet);
+  $('ovWorkers').textContent = (C.coffeeWorkers + C.sakeWorkers) + ' (+ you)';
+
+  // Split bar
+  const cp = Math.max(1, 100 - S.splitPct), sp = Math.max(1, S.splitPct);
+  $('splitBarCoffee').style.width = cp + '%';
+  $('splitBarCoffee').textContent = `Coffee ${Math.round(C.coffeeSF).toLocaleString()} SF`;
+  $('splitBarSake').style.width = sp + '%';
+  $('splitBarSake').textContent = `Koji ${Math.round(C.sakeSF).toLocaleString()} SF`;
+  $('splitPctLabel').textContent = S.splitPct + '%';
+  $('splitPctLabel2').textContent = S.splitPct + '%';
+
+  // Concept cards
+  $('coffeeSFLabel').textContent = Math.round(C.coffeeSF).toLocaleString() + ' SF';
+  $('sakeSFLabel').textContent = Math.round(C.sakeSF).toLocaleString() + ' SF';
+  setConceptNet('ovCoffeeNetCard', C.coffeeNet);
+  setConceptNet('ovSakeNetCard', C.sakeNet);
+  setColoredNum('ovCoffeeBE', C.coffeeBE, S.coffeeCups >= C.coffeeBE);
+  setColoredNum('ovSakeBE', C.sakeBE, S.sakeDrinks >= C.sakeBE);
+  $('ovCoffeeCups').textContent = S.coffeeCups;
+  $('ovSakeDrinks').textContent = S.sakeDrinks;
+
+  $('coffeeConceptRows').innerHTML = conceptRows([
+    ['Revenue', fmt(C.coffeeRev)],['Rent', fmt(C.coffeeRent)],
+    ['Debt service', fmt(C.coffeeDebt)],['COGS', fmt(C.coffeeCOGS)],
+    ['Royalty', fmt(C.coffeeRoyaltyAmt)],['Labor', fmt(C.coffeeLabor)],
+    ['Workers', C.coffeeWorkers + ' PT + you'],
+  ]);
+  $('sakeConceptRows').innerHTML = conceptRows([
+    ['Revenue', fmt(C.sakeRev)],['Rent', fmt(C.sakeRent)],
+    ['Debt service', fmt(C.sakeDebt)],['COGS', fmt(C.sakeCOGS)],
+    ['Labor', fmt(C.sakeLabor)],['Workers', C.sakeWorkers + ' PT'],
+  ]);
+
+  // Sake BE detail
+  $('sakeFixed').textContent = fmt(C.sakeFixed);
+  $('sakeContrib').textContent = fmtD(C.sakeContrib);
+  $('sakeBEVal').textContent = C.sakeBE;
+  setTileClass('sakeBETile', S.sakeDrinks >= C.sakeBE);
+  $('sakeBeStatus').style.color = S.sakeDrinks >= C.sakeBE ? 'var(--green-hi)' : 'var(--red-hi)';
+  $('sakeBeStatus').textContent = S.sakeDrinks >= C.sakeBE
+    ? `At ${S.sakeDrinks} drinks/day you're ${S.sakeDrinks - C.sakeBE} drinks above break-even.`
+    : `At ${S.sakeDrinks} drinks/day you need ${C.sakeBE - S.sakeDrinks} more drinks/day to cover all Koji costs.`;
+  $('sakeBeMetaSub').textContent = `Koji fixed costs: ${fmt(C.sakeFixed)}/mo | Each drink at $${S.sakeTicket} with ${S.sakeCOGS}% COGS nets ${fmtD(C.sakeContrib)} contribution`;
+
+  // Coffee BE detail
+  $('coffeeFixed').textContent = fmt(C.coffeeFixed);
+  $('coffeeContrib').textContent = fmtD(C.coffeeContrib);
+  $('coffeeBEVal').textContent = C.coffeeBE;
+  setTileClass('coffeeBETile', S.coffeeCups >= C.coffeeBE);
+  $('coffeeBeStatus').style.color = S.coffeeCups >= C.coffeeBE ? 'var(--green-hi)' : 'var(--red-hi)';
+  $('coffeeBeStatus').textContent = S.coffeeCups >= C.coffeeBE
+    ? `At ${S.coffeeCups} cups/day you're ${S.coffeeCups - C.coffeeBE} cups above break-even.`
+    : `At ${S.coffeeCups} cups/day you need ${C.coffeeBE - S.coffeeCups} more cups/day to cover all Coffeeholic costs.`;
+  $('coffeeBeMetaSub').textContent = `Coffeeholic fixed costs (rent + debt + royalty + labor): ${fmt(C.coffeeFixed)}/mo | Each cup at $${S.coffeeTicket} with ${S.coffeeCOGS}% COGS nets ${fmtD(C.coffeeContrib)} contribution`;
+
+  // Coffee tab
+  $('coffeeCupsLabel').textContent = S.coffeeCups;
+  $('coffeeTicketLabel').textContent = `$${Number(S.coffeeTicket).toFixed(2)}`;
+  $('coffeeHoursLabel').textContent = `${S.coffeeHoursOpen} hrs`;
+  $('coffeeDaysLabel').textContent = `${S.coffeeDaysWeek} day${S.coffeeDaysWeek !== 1 ? 's' : ''}`;
+  $('coffeeCOGSLabel').textContent = S.coffeeCOGS + '%';
+  $('coffeeRoyaltyLabel').textContent = S.coffeeRoyalty + '%';
+  $('coffeeUtilsLabel').textContent = `$${Number(S.coffeeUtils).toLocaleString()}`;
+  $('coffeeMiscLabel').textContent = `$${Number(S.coffeeMisc).toLocaleString()}`;
+  $('coffeeRevNote').textContent = `Monthly revenue: ${fmt(C.coffeeRev)} — open ${S.coffeeHoursOpen} hrs/day, ${S.coffeeDaysWeek} days/wk (${Math.round(C.coffeeDaysMonth)} days/mo)`;
+  $('coffeePLRows').innerHTML = plRows([
+    ['Revenue', C.coffeeRev, 'income'],
+    ['COGS', -C.coffeeCOGS, ''],
+    ['Rent', -C.coffeeRent, ''],
+    ['Debt service', -C.coffeeDebt, ''],
+    ['Royalty', -C.coffeeRoyaltyAmt, ''],
+    ['Labor', -C.coffeeLabor, ''],
+    ['Utilities', -S.coffeeUtils, ''],
+    ['Misc', -S.coffeeMisc, ''],
+    ['Net', C.coffeeNet, 'total'],
+  ]);
+  renderBreakEven('coffee', C.coffeeBE, S.coffeeCups, 'cups',
+    `Each cup nets ${fmtD(C.coffeeContrib)} after COGS. Fixed costs: ${fmt(C.coffeeFixed)}/mo.`);
+  $('coffeeStaffTitle').textContent = `Coffee Staffing — ${C.coffeeWorkers} workers`;
+  $('coffeeStaffNote').textContent = `Total labor: ${fmt(C.coffeeLabor)}/mo (incl. 12% payroll tax)`;
+  renderStaff('coffee');
+
+  // Sake tab
+  $('sakeDrinksLabel').textContent = S.sakeDrinks;
+  $('sakeTicketLabel').textContent = `$${S.sakeTicket}`;
+  $('sakeHoursLabel').textContent = `${S.sakeHoursOpen} hrs`;
+  $('sakeDaysLabel').textContent = `${S.sakeDaysWeek} day${S.sakeDaysWeek !== 1 ? 's' : ''}`;
+  $('sakeCOGSLabel').textContent = S.sakeCOGS + '%';
+  $('sakeUtilsLabel').textContent = `$${Number(S.sakeUtils).toLocaleString()}`;
+  $('sakeMiscLabel').textContent = `$${Number(S.sakeMisc).toLocaleString()}`;
+  $('sakeRevNote').textContent = `Monthly revenue: ${fmt(C.sakeRev)} — open ${S.sakeHoursOpen} hrs/day, ${S.sakeDaysWeek} days/wk (${Math.round(C.sakeDaysMonth)} days/mo)`;
+  $('sakePLRows').innerHTML = plRows([
+    ['Revenue', C.sakeRev, 'income'],
+    ['COGS', -C.sakeCOGS, ''],
+    ['Rent', -C.sakeRent, ''],
+    ['Debt service', -C.sakeDebt, ''],
+    ['Labor', -C.sakeLabor, ''],
+    ['Utilities', -S.sakeUtils, ''],
+    ['Misc', -S.sakeMisc, ''],
+    ['Net', C.sakeNet, 'total'],
+  ]);
+  renderBreakEven('sake', C.sakeBE, S.sakeDrinks, 'drinks',
+    `Each drink nets ${fmtD(C.sakeContrib)} after COGS. Fixed costs: ${fmt(C.sakeFixed)}/mo.`);
+  $('sakeStaffTitle').textContent = `Koji Sake & Wine Staffing — ${C.sakeWorkers} workers`;
+  $('sakeStaffNote').textContent = `Total labor: ${fmt(C.sakeLabor)}/mo (incl. 12% payroll tax)`;
+  renderStaff('sake');
+
+  // Settings
+  $('sqftLabel').textContent = S.totalSqft.toLocaleString() + ' SF';
+  $('baseRentLabel').textContent = `$${S.baseRent.toFixed(2)}`;
+  $('nnnLabel').textContent = `$${S.nnn.toFixed(2)}`;
+  $('loanAmtLabel').textContent = `$${S.loanAmt.toLocaleString()}`;
+  $('loanRateLabel').textContent = S.loanRate + '%';
+  $('loanYearsLabel').textContent = S.loanYears + ' yrs';
+  $('settingsRentNote').textContent = `Total rent: ${fmt(C.totalRent)}/mo on ${S.totalSqft.toLocaleString()} SF`;
+  $('settingsLoanNote').textContent = `Monthly payment: ${fmt(C.debt)} (split by SF between concepts)`;
+}
+
+function conceptRows(rows) {
+  return rows.map(([l,v]) =>
+    `<div class="concept-row"><span class="concept-row-label">${l}</span><span class="concept-row-value">${v}</span></div>`
+  ).join('');
+}
+
+function plRows(rows) {
+  return rows.map(([l,v,cls]) => {
+    const color = cls==='income' ? 'var(--green-hi)' : cls==='total' ? (v>=0?'var(--green-hi)':'var(--red-hi)') : '#c0a060';
+    const bold = cls==='total';
+    const div = cls==='total' ? '<div style="height:1px;background:var(--border);margin:6px 0"></div>' : '';
+    return `${div}<div class="pl-row"><span class="pl-row-label" style="${bold?'color:var(--cream);font-weight:600':''}">${l}</span><span class="pl-row-value" style="color:${color};${bold?'font-weight:600':''}">${fmt(v)}</span></div>`;
+  }).join('');
+}
+
+function renderBreakEven(concept, be, actual, unit, extra) {
+  const ok = actual >= be;
+  const t1 = $(concept+'BETile1'), t2 = $(concept+'BETile2');
+  t1.className = 'be-tile ' + (ok?'ok':'bad');
+  t2.className = 'be-tile ' + (ok?'ok':'bad');
+  $(concept+'BENum1').textContent = be;
+  $(concept+'BENum2').textContent = actual;
+  const msg = $(concept+'BEMsg');
+  msg.style.color = ok ? 'var(--green-hi)' : 'var(--red-hi)';
+  msg.textContent = ok
+    ? `${actual - be} ${unit}s/day above break-even.`
+    : `Need ${be - actual} more ${unit}s/day to break even.`;
+  $(concept+'BEExtra').textContent = extra;
+}
+
+function setConceptNet(id, val) {
+  const el = $(id);
+  el.className = 'concept-net ' + (val >= 0 ? 'positive' : 'negative');
+  el.textContent = fmt(val);
+}
+function setColoredNum(id, val, ok) {
+  const el = $(id);
+  el.style.color = ok ? 'var(--green-hi)' : 'var(--red-hi)';
+  el.textContent = val;
+}
+function setTileClass(id, ok) {
+  $(id).className = 'tile ' + (ok ? 'positive' : 'negative');
+}
+
+// ── Staff rendering ───────────────────────────────────────
+function renderStaff(concept) {
+  const staff = S[concept+'Staff'];
+  const list = $(concept+'StaffList');
+  list.innerHTML = '';
+  staff.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'staff-entry';
+    const laborCost = s.count * s.wage * s.hours * 4.33 * 1.12;
+    const accentColor = concept === 'coffee' ? 'var(--coffee-acc)' : 'var(--sake-acc)';
+    div.innerHTML = `
+      <div class="staff-entry-header">
+        <input class="staff-role-input" type="text" value="${s.role}" data-concept="${concept}" data-idx="${i}" data-field="role">
+        <button class="staff-remove" data-concept="${concept}" data-idx="${i}">×</button>
+      </div>
+      <div class="staff-fields">
+        <div class="staff-field"><label>Count</label><input type="number" value="${s.count}" min="1" max="10" step="1" data-concept="${concept}" data-idx="${i}" data-field="count"></div>
+        <div class="staff-field"><label>$/hr</label><input type="number" value="${s.wage}" min="15" max="35" step="0.5" data-concept="${concept}" data-idx="${i}" data-field="wage"></div>
+        <div class="staff-field"><label>hrs/wk</label><input type="number" value="${s.hours}" min="5" max="40" step="1" data-concept="${concept}" data-idx="${i}" data-field="hours"></div>
+      </div>
+      <div class="staff-cost" style="color:${accentColor}">${fmt(laborCost)}/mo</div>`;
+    list.appendChild(div);
+  });
+
+  // Bind events
+  list.querySelectorAll('[data-field]').forEach(el => {
+    el.addEventListener('input', e => {
+      const { concept, idx, field } = e.target.dataset;
+      const val = field === 'role' ? e.target.value : Number(e.target.value);
+      S[concept+'Staff'][idx][field] = val;
+      render();
+    });
+  });
+  list.querySelectorAll('.staff-remove').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const { concept, idx } = e.target.dataset;
+      S[concept+'Staff'].splice(Number(idx), 1);
+      render();
+    });
+  });
+}
+
+function addStaff(concept) {
+  S[concept+'Staff'].push({ role: 'New Role', count: 1, wage: 16, hours: 25 });
+  render();
+}
+
+// ── Wire sliders ──────────────────────────────────────────
+function wire(id, key, transform) {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    S[key] = transform ? transform(Number(el.value)) : Number(el.value);
+    // Sync duplicate sliders
+    if (id === 'splitPct') { $('splitPct2').value = el.value; }
+    if (id === 'splitPct2') { $('splitPct').value = el.value; }
+    render();
+  });
+}
+
+wire('totalSqft', 'totalSqft');
+wire('baseRent',  'baseRent');
+wire('nnn',       'nnn');
+wire('splitPct',  'splitPct');
+wire('splitPct2', 'splitPct');
+wire('loanAmt',   'loanAmt');
+wire('loanRate',  'loanRate');
+wire('loanYears', 'loanYears');
+wire('coffeeCups',    'coffeeCups');
+wire('coffeeTicket',  'coffeeTicket');
+wire('coffeeHoursOpen', 'coffeeHoursOpen');
+wire('coffeeDaysWeek',  'coffeeDaysWeek');
+wire('coffeeCOGS',    'coffeeCOGS');
+wire('coffeeRoyalty', 'coffeeRoyalty');
+wire('coffeeUtils',   'coffeeUtils');
+wire('coffeeMisc',    'coffeeMisc');
+wire('sakeDrinks',  'sakeDrinks');
+wire('sakeTicket',  'sakeTicket');
+wire('sakeHoursOpen', 'sakeHoursOpen');
+wire('sakeDaysWeek',  'sakeDaysWeek');
+wire('sakeCOGS',    'sakeCOGS');
+wire('sakeUtils',   'sakeUtils');
+wire('sakeMisc',    'sakeMisc');
+
+// ── Tab navigation ────────────────────────────────────────
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Toggle Sake ───────────────────────────────────────────
+function toggleSake() {
+  S.sakeEnabled = !S.sakeEnabled;
+  render();
+}
+
+// ── Init ──────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
