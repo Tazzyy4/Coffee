@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coffeeholic House — P&L Calculator</title>
+<title>Coffee Shop — P&L Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg:         #0c0b09;
-    --bg2:        #141210;
-    --bg3:        #1a1714;
-    --border:     #2a2318;
-    --border2:    #3a3020;
-    --gold:       #b08840;
-    --gold-dim:   #d4a855;
-    --gold-text:  #d4a855;
-    --cream:      #f0e8d5;
-   
-    --dim:        #55483a;
-    --green:      #4a9966;
-    --green-bg:   #0a1f12;
-    --green-brd:  #1e5533;
-    --green-hi:   #5dba80;
-    --red:        #c04444;
-    --red-bg:     #1f0a0a;
-    --red-brd:    #552020;
-    --red-hi:     #e05555;
-    --coffee-acc: #5a9e6a;
+    --bg:         #f5f4ef;
+    --bg2:        #ffffff;
+    --bg3:        #f0efe9;
+    --border:     #e2e0d8;
+    --border2:    #d4d2c8;
+    --gold:       #6e4e18;
+    --gold-dim:   #8a6010;
+    --gold-text:  #5c3e0e;
+    --cream:      #0e0c08;
+    --muted:      #3a3630;
+    --dim:        #6a6560;
+    --green:      #145c30;
+    --green-bg:   #eaf6ef;
+    --green-brd:  #a8dbbe;
+    --green-hi:   #0e5226;
+    --red:        #8c1c1c;
+    --red-bg:     #fdf0f0;
+    --red-brd:    #f0b8b8;
+    --red-hi:     #7a1414;
+    --acc:        #1a5c30;
   }
 
   html { font-size: 18px; scroll-behavior: smooth; }
@@ -42,96 +42,83 @@
     line-height: 1.5;
   }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.6;
-  }
-
+  /* ── Header ── */
   header {
     position: sticky; top: 0; z-index: 100;
-    background: rgba(12,11,9,0.96);
+    background: rgba(245,244,239,0.97);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border2);
     padding: 0 40px;
   }
-  .header-inner { max-width: 1080px; margin: 0 auto; padding: 20px 0 0; }
+  .header-inner { max-width: 980px; margin: 0 auto; padding: 20px 0 0; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
   .header-eyebrow {
     font-family: 'DM Mono', monospace;
     font-size: 11px; letter-spacing: 0.35em;
     color: var(--gold); text-transform: uppercase; margin-bottom: 6px;
   }
-  h1 { font-size: 28px; font-weight: 300; color: var(--cream); margin-bottom: 16px; }
+  h1 { font-size: 26px; font-weight: 300; color: var(--cream); margin-bottom: 16px; }
   h1 em { font-style: italic; color: var(--gold-text); }
 
+  /* ── Share button ── */
+  .share-area { display: flex; align-items: center; gap: 10px; padding-top: 18px; }
+  #shareBtn {
+    background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px;
+    color: var(--muted); cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em;
+    padding: 8px 16px; text-transform: uppercase; transition: all 0.2s;
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  #shareBtn:hover { border-color: var(--gold-dim); color: var(--gold); }
+  #shareToast {
+    background: var(--green-bg); border: 1px solid var(--green-brd); border-radius: 8px;
+    color: var(--green-hi); font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; padding: 8px 14px; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+  }
+
+  /* ── Nav ── */
   nav { display: flex; gap: 0; margin-bottom: -1px; }
   nav button {
-    background: none; border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--dim); cursor: pointer;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.3em;
-    padding: 8px 20px; text-transform: uppercase;
-    transition: color 0.2s, border-color 0.2s;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--dim); cursor: pointer; font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.3em; padding: 8px 20px;
+    text-transform: uppercase; transition: color 0.2s, border-color 0.2s;
   }
   nav button:hover { color: var(--muted); }
   nav button.active { color: var(--gold-text); border-bottom-color: var(--gold); }
 
-  main {
-    max-width: 1080px; margin: 0 auto;
-    padding: 32px 40px 80px;
-    position: relative; z-index: 1;
-  }
-
+  /* ── Main ── */
+  main { max-width: 980px; margin: 0 auto; padding: 32px 40px 80px; }
   .tab-panel { display: none; flex-direction: column; gap: 20px; }
   .tab-panel.active { display: flex; animation: fadeUp 0.25s ease both; }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 
-  /* Banner */
-  .banner {
-    border-radius: 10px; padding: 24px 28px;
-    display: flex; justify-content: space-between;
-    align-items: center; flex-wrap: wrap; gap: 16px;
-    transition: background 0.3s, border-color 0.3s;
-  }
+  /* ── Banner ── */
+  .banner { border-radius: 10px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
   .banner.positive { background: var(--green-bg); border: 1px solid var(--green-brd); }
   .banner.negative { background: var(--red-bg);   border: 1px solid var(--red-brd); }
-  .banner-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.35em;
-    text-transform: uppercase; margin-bottom: 6px;
-  }
+  .banner-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 6px; }
   .banner.positive .banner-label { color: var(--green); }
   .banner.negative .banner-label { color: var(--red); }
-  .banner-value { font-size: 44px; font-weight: 300; letter-spacing: -0.02em; }
+  .banner-value { font-size: 42px; font-weight: 300; letter-spacing: -0.02em; }
   .banner.positive .banner-value { color: var(--green-hi); }
   .banner.negative .banner-value { color: var(--red-hi); }
-  .banner-value sup { font-size: 20px; font-weight: 400; color: var(--muted); margin-left: 4px; }
-  .banner-stats { display: flex; gap: 32px; flex-wrap: wrap; align-items: center; }
-  .banner-stat-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; letter-spacing: 0.3em;
-    color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
-  }
-  .banner-stat-value { font-size: 20px; font-weight: 400; color: var(--gold-text); }
+  .banner-value sup { font-size: 18px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .banner-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+  .stat-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .stat-value { font-size: 18px; font-weight: 400; color: var(--gold-text); }
 
-  /* Cards */
+  /* ── Cards ── */
   .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
-  .card-title { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 16px; }
+  .card-title { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 16px; color: var(--acc); }
 
-  /* Grid */
+  /* ── Grid ── */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .col { display: flex; flex-direction: column; gap: 16px; }
 
-  /* Sliders */
+  /* ── Sliders ── */
   .slider-row { margin-bottom: 12px; }
   .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
   .slider-label { font-size: 13px; color: var(--muted); }
@@ -142,45 +129,46 @@
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
-    background: var(--gold); cursor: pointer;
-    transition: transform 0.15s, background 0.15s;
+    background: var(--gold); cursor: pointer; transition: transform 0.15s;
     border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--gold-dim);
   }
   input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); background: var(--gold-text); }
+  .note { font-size: 13px; color: var(--gold-dim); font-style: italic; margin-top: 8px; }
+  .divider { height: 1px; background: var(--border); margin: 10px 0 14px; }
 
-  /* Divider in cards */
-  .card-divider { height: 1px; background: var(--border); margin: 10px 0 14px; }
+  /* ── P&L rows ── */
+  .pl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .pl-label { font-size: 13px; color: var(--muted); }
+  .pl-value { font-family: 'DM Mono', monospace; font-size: 13px; }
+  .pl-total-line { height: 1px; background: var(--border); margin: 6px 0; }
 
-  /* Break-even section */
-  .be-section {
-    background: #0a1a0a; border: 1px solid #1e4422;
-    border-radius: 10px; padding: 18px 22px;
-  }
-  .be-title {
-    font-family: 'DM Mono', monospace; font-size: 11px;
-    letter-spacing: 0.35em; text-transform: uppercase;
-    color: var(--coffee-acc); margin-bottom: 14px;
-  }
-  .be-status { font-size: 15px; margin-bottom: 10px; }
-  .be-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); line-height: 1.6; }
-
-  /* Tiles */
+  /* ── Tiles ── */
   .tile { border-radius: 8px; padding: 12px 14px; background: var(--bg); }
   .tile.neutral { border: 1px solid var(--border2); }
-  .tile.positive { border: 1px solid var(--green-brd); }
-  .tile.negative { border: 1px solid var(--red-brd); }
-  .tile-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .tile.ok  { border: 1px solid var(--green-brd); }
+  .tile.bad { border: 1px solid var(--red-brd); }
+  .tile-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   .tile-value { font-size: 24px; font-weight: 300; }
   .tile.neutral .tile-value { color: var(--gold-text); }
-  .tile.positive .tile-value { color: var(--green-hi); }
-  .tile.negative .tile-value { color: var(--red-hi); }
+  .tile.ok  .tile-value { color: var(--green-hi); }
+  .tile.bad .tile-value { color: var(--red-hi); }
 
-  /* P&L */
-  .pl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .pl-row-label { font-size: 13px; color: var(--muted); }
-  .pl-row-value { font-family: 'DM Mono', monospace; font-size: 13px; color: #c0a060; }
+  /* ── Break-even ── */
+  .be-section { border-radius: 10px; padding: 18px 22px; background: var(--green-bg); border: 1px solid var(--green-brd); }
+  .be-title { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--acc); margin-bottom: 14px; }
+  .be-status { font-size: 15px; margin-bottom: 10px; }
+  .be-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); line-height: 1.6; }
+  .be-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .be-tile { background: var(--bg); border-radius: 6px; padding: 12px 14px; }
+  .be-tile.ok  { border: 1px solid var(--green-brd); }
+  .be-tile.bad { border: 1px solid var(--red-brd); }
+  .be-tile-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .be-tile-value { font-size: 28px; font-weight: 300; }
+  .be-tile.ok  .be-tile-value { color: var(--green-hi); }
+  .be-tile.bad .be-tile-value { color: var(--red-hi); }
+  .be-tile-unit { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--dim); }
 
-  /* Staff */
+  /* ── Staff ── */
   .staff-entry { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
   .staff-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .staff-role-input { background: transparent; border: none; color: var(--cream); font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; outline: none; width: 65%; }
@@ -188,36 +176,52 @@
   .staff-remove:hover { color: var(--red-hi); }
   .staff-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .staff-field label { display: block; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.2em; color: var(--dim); margin-bottom: 4px; }
-  .staff-field input[type=number] { width: 100%; background: var(--bg); border: 1px solid var(--border2); border-radius: 4px; color: var(--cream); font-family: 'DM Mono', monospace; font-size: 13px; padding: 5px 8px; outline: none; transition: border-color 0.15s; }
-  .staff-field input[type=number]:focus { border-color: var(--gold-dim); }
-  .staff-cost { font-family: 'DM Mono', monospace; font-size: 11px; margin-top: 8px; color: var(--coffee-acc); }
-  .add-role-btn { background: none; border: 1px dashed var(--border2); border-radius: 8px; color: var(--gold-dim); cursor: pointer; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.15em; padding: 9px; text-transform: uppercase; width: 100%; transition: border-color 0.15s, color 0.15s; }
-  .add-role-btn:hover { border-color: var(--gold); color: var(--gold-text); }
+  .staff-field input[type=number], .staff-field input[type=time] {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border2); border-radius: 4px;
+    color: var(--cream); font-family: 'DM Mono', monospace; font-size: 13px;
+    padding: 5px 8px; outline: none; transition: border-color 0.15s;
+  }
+  .staff-field input:focus { border-color: var(--gold-dim); }
+  .staff-shift { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
+  .staff-shift-sep { color: var(--dim); font-size: 14px; padding-bottom: 6px; }
+  .staff-shift-dur { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); padding-bottom: 8px; white-space: nowrap; min-width: 36px; }
+  .staff-cost { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--acc); margin-top: 8px; }
+  .add-role-btn {
+    background: none; border: 1px dashed var(--border2); border-radius: 8px;
+    color: var(--gold-dim); cursor: pointer; font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; padding: 9px; text-transform: uppercase;
+    width: 100%; transition: border-color 0.15s, color 0.15s;
+  }
+  .add-role-btn:hover { border-color: var(--gold); color: var(--gold); }
 
-  /* Break-even tiles */
-  .be-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .be-tile { background: var(--bg); border-radius: 6px; padding: 12px 14px; }
-  .be-tile.ok { border: 1px solid var(--green-brd); }
-  .be-tile.bad { border: 1px solid var(--red-brd); }
-  .be-tile-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-  .be-tile-value { font-size: 28px; font-weight: 300; }
-  .be-tile.ok .be-tile-value { color: var(--green-hi); }
-  .be-tile.bad .be-tile-value { color: var(--red-hi); }
-  .be-tile-unit { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--dim); }
+  .stepper-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .stepper-btn:hover { background: var(--border2); color: var(--cream); }
+  .stepper-btn:active { background: var(--gold); color: #fff; border-color: var(--gold); }
 
-  .note { font-size: 13px; color: var(--gold-dim); font-style: italic; margin-top: 8px; }
-
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
 
   @media (max-width: 700px) {
-    header { padding: 0 16px; }
-    main { padding: 20px 16px 60px; }
+    header { padding: 0 16px; } main { padding: 20px 16px 60px; }
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    nav button { padding: 8px 12px; font-size: 9px; }
-    h1 { font-size: 22px; }
-    .banner-value { font-size: 34px; }
+    nav button { padding: 8px 10px; font-size: 8px; }
+    h1 { font-size: 20px; } .banner-value { font-size: 32px; }
   }
 </style>
 </head>
@@ -225,176 +229,372 @@
 
 <header>
   <div class="header-inner">
-
-    <h1><em>Coffeeholic House</em> — P&L Calculator</h1>
+    <div class="header-top">
+      <div>
+        <h1>Coffee Shop — P&amp;L Calculator</h1>
+        <div class="header-eyebrow" id="headerEyebrow">Store Front — 4,000 SF</div>
+      </div>
+      <div class="share-area">
+        <button id="shareBtn" onclick="copyShareLink()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Copy Link
+        </button>
+        <div id="shareToast">✓ Link copied!</div>
+      </div>
+    </div>
     <nav>
       <button class="active" data-tab="overview">Overview</button>
-      <button data-tab="coffee">Coffee</button>
+      <button data-tab="revenue">Revenue</button>
+      <button data-tab="costs">Costs</button>
+      <button data-tab="staffing">Staffing</button>
       <button data-tab="settings">Settings</button>
+      <button data-tab="loan">Loan</button>
+      <button data-tab="marketing">Marketing</button>
     </nav>
   </div>
 </header>
 
 <main>
 
-  <!-- ══════════════ OVERVIEW ══════════════ -->
+  <!-- ══ OVERVIEW ══ -->
   <div class="tab-panel active" id="tab-overview">
 
-    <!-- Banner -->
     <div class="banner" id="mainBanner">
       <div>
-        <div class="banner-label">Monthly Net Profit</div>
-        <div class="banner-value" id="mainNet">—<sup>/mo</sup></div>
+        <div class="banner-label" id="bannerLabel">Monthly Net Profit</div>
+        <div class="banner-value" id="bannerNet">—<sup>/mo</sup></div>
       </div>
       <div class="banner-stats">
-        <div><div class="banner-stat-label">Annual Net</div><div class="banner-stat-value" id="annualNet">—</div></div>
-        <div><div class="banner-stat-label">Monthly Revenue</div><div class="banner-stat-value" id="monthlyRev">—</div></div>
-        <div><div class="banner-stat-label">Total Workers</div><div class="banner-stat-value" id="totalWorkers">—</div></div>
-        <div><div class="banner-stat-label">Profit Margin</div><div class="banner-stat-value" id="profitMargin">—</div></div>
+        <div><div class="stat-label">Annual Net</div><div class="stat-value" id="annualNet">—</div></div>
+        <div><div class="stat-label">Monthly Revenue</div><div class="stat-value" id="monthlyRev">—</div></div>
+        <div><div class="stat-label">Profit Margin</div><div class="stat-value" id="profitMargin">—</div></div>
+        <div><div class="stat-label">Total Workers</div><div class="stat-value" id="totalWorkers">—</div></div>
+        <div><div class="stat-label">Loan Payback</div><div class="stat-value" id="loanPayback">—</div></div>
       </div>
     </div>
 
-    <!-- Summary tiles -->
-    <div class="grid-3">
-      <div class="tile neutral"><div class="tile-label">Monthly Revenue</div><div class="tile-value" id="ovRevTile">—</div></div>
-      <div class="tile neutral"><div class="tile-label">Monthly Costs</div><div class="tile-value" id="ovCostTile">—</div></div>
-      <div class="tile" id="ovNetTile"><div class="tile-label">Net Profit</div><div class="tile-value" id="ovNetTileVal">—</div></div>
-    </div>
-
-    <!-- Cost breakdown -->
-    <div class="card">
-      <div class="card-title" style="color:var(--gold)">Monthly Cost Breakdown</div>
-      <div class="grid-2">
-        <div id="costBreakdownLeft"></div>
-        <div id="costBreakdownRight"></div>
+    <!-- Quick P&L -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Monthly P&amp;L Summary</div>
+        <div id="ovPLRows"></div>
       </div>
-    </div>
-
-    <!-- Break-even detail -->
-    <div class="be-section">
-      <div class="be-title">Coffeeholic House — Break-Even Detail</div>
-      <div class="grid-3" style="margin-bottom:14px">
-        <div class="tile neutral"><div class="tile-label">Fixed costs/mo</div><div class="tile-value" id="coffeeFixed">—</div></div>
-        <div class="tile neutral"><div class="tile-label">Contrib. per cup</div><div class="tile-value" id="coffeeContrib">—</div></div>
-        <div class="tile" id="coffeeBETile"><div class="tile-label">Break-even cups/day</div><div class="tile-value" id="coffeeBEVal">—</div></div>
+      <div class="col">
+        <!-- Break-even -->
+        <div class="be-section">
+          <div class="be-title">Break-Even</div>
+          <div class="grid-3" style="margin-bottom:14px">
+            <div class="tile neutral"><div class="tile-label">Fixed costs/mo</div><div class="tile-value" id="ovFixed">—</div></div>
+            <div class="tile neutral"><div class="tile-label">Contrib. per cup</div><div class="tile-value" id="ovContrib">—</div></div>
+            <div class="tile" id="ovBETile"><div class="tile-label">Break-even cups/day</div><div class="tile-value" id="ovBEVal">—</div></div>
+          </div>
+          <div class="be-status" id="ovBeStatus"></div>
+          <div class="be-meta" id="ovBeMeta"></div>
+        </div>
+        <!-- Schedule summary -->
+        <div class="card">
+          <div class="card-title">Operating Schedule</div>
+          <div id="scheduleSummary"></div>
+        </div>
       </div>
-      <div class="be-status" id="coffeeBeStatus"></div>
-      <div class="be-meta" id="coffeeBeMetaSub"></div>
     </div>
 
   </div>
 
-  <!-- ══════════════ COFFEE ══════════════ -->
-  <div class="tab-panel" id="tab-coffee">
+  <!-- ══ REVENUE ══ -->
+  <div class="tab-panel" id="tab-revenue">
     <div class="grid-2">
       <div class="col">
-
         <div class="card">
-          <div class="card-title" style="color:var(--coffee-acc)">Revenue &amp; Hours</div>
+          <div class="card-title">Sales</div>
           <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Cups per day</span><span class="slider-value" id="coffeeCupsLabel">200</span></div>
-            <input type="range" min="50" max="800" step="10" value="200" id="coffeeCups">
+            <div class="slider-header"><span class="slider-label">Cups per day</span><span class="slider-value" id="cupsLabel">200</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('cups', -10)">-</button><input type="range" min="50" max="800" step="10" value="200" id="cups" style="flex:1"><button class="stepper-btn" onclick="stepSlider('cups', 10)">+</button></div>
           </div>
           <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Avg ticket ($)</span><span class="slider-value" id="coffeeTicketLabel">$6.00</span></div>
-            <input type="range" min="3" max="15" step="0.25" value="6" id="coffeeTicket">
+            <div class="slider-header"><span class="slider-label">Avg ticket ($)</span><span class="slider-value" id="ticketLabel">$6.00</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('ticket', -0.25)">-</button><input type="range" min="3" max="15" step="0.25" value="6" id="ticket" style="flex:1"><button class="stepper-btn" onclick="stepSlider('ticket', 0.25)">+</button></div>
           </div>
-          <div class="card-divider"></div>
-          <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Hours open per day</span><span class="slider-value" id="coffeeHoursLabel">10 hrs</span></div>
-            <input type="range" min="4" max="18" step="1" value="10" id="coffeeHoursOpen">
-          </div>
-          <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Days open per week</span><span class="slider-value" id="coffeeDaysLabel">7 days</span></div>
-            <input type="range" min="1" max="7" step="1" value="7" id="coffeeDaysWeek">
-          </div>
-          <div class="note" id="coffeeRevNote"></div>
+          <div class="note" id="revNote"></div>
         </div>
-
         <div class="card">
-          <div class="card-title" style="color:var(--coffee-acc)">Costs</div>
+          <div class="card-title">Hours of Operation</div>
           <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">COGS (% of revenue)</span><span class="slider-value" id="coffeeCOGSLabel">28%</span></div>
-            <input type="range" min="20" max="45" step="1" value="28" id="coffeeCOGS">
+            <div class="slider-header"><span class="slider-label">Hours open per day</span><span class="slider-value" id="hoursLabel">10 hrs</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('hoursOpen', -1)">-</button><input type="range" min="4" max="18" step="1" value="10" id="hoursOpen" style="flex:1"><button class="stepper-btn" onclick="stepSlider('hoursOpen', 1)">+</button></div>
           </div>
           <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Franchise royalty (%)</span><span class="slider-value" id="coffeeRoyaltyLabel">4%</span></div>
-            <input type="range" min="0" max="10" step="0.5" value="4" id="coffeeRoyalty">
+            <div class="slider-header"><span class="slider-label">Days open per week</span><span class="slider-value" id="daysLabel">7 days</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('daysWeek', -1)">-</button><input type="range" min="1" max="7" step="1" value="7" id="daysWeek" style="flex:1"><button class="stepper-btn" onclick="stepSlider('daysWeek', 1)">+</button></div>
           </div>
-          <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Utilities ($/mo)</span><span class="slider-value" id="coffeeUtilsLabel">$1,200</span></div>
-            <input type="range" min="300" max="5000" step="100" value="1200" id="coffeeUtils">
-          </div>
-          <div class="slider-row">
-            <div class="slider-header"><span class="slider-label">Misc ($/mo)</span><span class="slider-value" id="coffeeMiscLabel">$500</span></div>
-            <input type="range" min="0" max="3000" step="100" value="500" id="coffeeMisc">
-          </div>
+          <div class="note" id="schedNote"></div>
         </div>
-
-        <div class="card">
-          <div class="card-title" style="color:var(--coffee-acc)">P&amp;L</div>
-          <div id="coffeePLRows"></div>
-        </div>
-
       </div>
-      <div class="col">
-
-        <div class="card">
-          <div class="card-title" style="color:var(--coffee-acc)" id="coffeeStaffTitle">Staffing</div>
-          <div class="note" id="coffeeStaffNote"></div>
-          <div style="height:10px"></div>
-          <div id="coffeeStaffList"></div>
-          <button class="add-role-btn" onclick="addStaff()">+ Add Role</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title" style="color:var(--coffee-acc)">Break-Even</div>
-          <div class="be-grid">
-            <div class="be-tile" id="coffeeBETile1"><div class="be-tile-label">Break-even</div><div class="be-tile-value" id="coffeeBENum1">—</div><div class="be-tile-unit">cups/day</div></div>
-            <div class="be-tile" id="coffeeBETile2"><div class="be-tile-label">Your target</div><div class="be-tile-value" id="coffeeBENum2">—</div><div class="be-tile-unit">cups/day</div></div>
-          </div>
-          <div id="coffeeBEMsg" style="font-size:15px;margin-bottom:6px"></div>
-          <div id="coffeeBEExtra" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--dim)"></div>
-        </div>
-
+      <div class="card">
+        <div class="card-title">Revenue Breakdown</div>
+        <div id="revBreakdown"></div>
       </div>
     </div>
   </div>
 
-  <!-- ══════════════ SETTINGS ══════════════ -->
+  <!-- ══ COSTS ══ -->
+  <div class="tab-panel" id="tab-costs">
+    <div class="grid-2">
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Variable Costs</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">COGS (% of revenue)</span><span class="slider-value" id="cogsLabel">28%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('cogs', -1)">-</button><input type="range" min="20" max="45" step="1" value="28" id="cogs" style="flex:1"><button class="stepper-btn" onclick="stepSlider('cogs', 1)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Franchise royalty (%)</span><span class="slider-value" id="royaltyLabel">4%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('royalty', -0.5)">-</button><input type="range" min="0" max="10" step="0.5" value="4" id="royalty" style="flex:1"><button class="stepper-btn" onclick="stepSlider('royalty', 0.5)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">CC fee (%)</span><span class="slider-value" id="ccFeeLabel">2.6%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('ccFee', -0.1)">-</button><input type="range" min="0" max="5" step="0.1" value="2.6" id="ccFee" style="flex:1"><button class="stepper-btn" onclick="stepSlider('ccFee', 0.1)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">% of sales on card</span><span class="slider-value" id="ccPctLabel">80%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('ccPct', -5)">-</button><input type="range" min="0" max="100" step="5" value="80" id="ccPct" style="flex:1"><button class="stepper-btn" onclick="stepSlider('ccPct', 5)">+</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Fixed Costs</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Insurance ($/mo)</span><span class="slider-value" id="insuranceLabel">$300</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('insurance', -50)">-</button><input type="range" min="0" max="2000" step="50" value="300" id="insurance" style="flex:1"><button class="stepper-btn" onclick="stepSlider('insurance', 50)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Utilities ($/mo)</span><span class="slider-value" id="utilsLabel">$2,200</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('utils', -100)">-</button><input type="range" min="500" max="6000" step="100" value="2200" id="utils" style="flex:1"><button class="stepper-btn" onclick="stepSlider('utils', 100)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Marketing ($/mo)</span><span class="slider-value" id="mktLabel">$800</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('mkt', -100)">-</button><input type="range" min="0" max="4000" step="100" value="800" id="mkt" style="flex:1"><button class="stepper-btn" onclick="stepSlider('mkt', 100)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Misc ($/mo)</span><span class="slider-value" id="miscLabel">$500</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('misc', -100)">-</button><input type="range" min="0" max="3000" step="100" value="500" id="misc" style="flex:1"><button class="stepper-btn" onclick="stepSlider('misc', 100)">+</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Full P&amp;L</div>
+        <div id="fullPL"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ STAFFING ══ -->
+  <div class="tab-panel" id="tab-staffing">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" id="staffTitle">Staffing</div>
+        <div class="note" id="staffNote"></div>
+        <div style="height:12px"></div>
+        <div id="staffList"></div>
+        <button class="add-role-btn" onclick="addStaff()">+ Add Role</button>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Break-Even</div>
+          <div class="be-grid">
+            <div class="be-tile" id="beTile1"><div class="be-tile-label">Break-even</div><div class="be-tile-value" id="beNum1">—</div><div class="be-tile-unit">cups/day</div></div>
+            <div class="be-tile" id="beTile2"><div class="be-tile-label">Your target</div><div class="be-tile-value" id="beNum2">—</div><div class="be-tile-unit">cups/day</div></div>
+          </div>
+          <div id="beMsg" style="font-size:13px;margin-bottom:6px"></div>
+          <div id="beExtra" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--dim)"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Labor Cost Detail</div>
+          <div id="laborDetail"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SETTINGS ══ -->
   <div class="tab-panel" id="tab-settings">
     <div class="grid-2">
       <div class="card">
         <div class="card-title" style="color:var(--gold)">Lease</div>
         <div class="slider-row">
           <div class="slider-header"><span class="slider-label">Square feet to rent</span><span class="slider-value" id="sqftLabel">4,000 SF</span></div>
-          <input type="range" min="500" max="8000" step="100" value="4000" id="totalSqft">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="stepper-btn" onclick="stepSlider('sqft', -1)">-</button>
+            <input type="range" min="100" max="8000" step="1" value="4000" id="sqft" style="flex:1">
+            <button class="stepper-btn" onclick="stepSlider('sqft', 1)">+</button>
+          </div>
         </div>
         <div class="slider-row">
           <div class="slider-header"><span class="slider-label">Base rent ($/SF)</span><span class="slider-value" id="baseRentLabel">$2.60</span></div>
-          <input type="range" min="1.5" max="5" step="0.05" value="2.60" id="baseRent">
+          <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('baseRent', -0.01)">-</button><input type="range" min="1.5" max="5" step="0.01" value="2.60" id="baseRent" style="flex:1"><button class="stepper-btn" onclick="stepSlider('baseRent', 0.01)">+</button></div>
         </div>
         <div class="slider-row">
           <div class="slider-header"><span class="slider-label">NNN ($/SF)</span><span class="slider-value" id="nnnLabel">$0.50</span></div>
-          <input type="range" min="0" max="1.5" step="0.05" value="0.50" id="nnn">
+          <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('nnn', -0.01)">-</button><input type="range" min="0" max="10" step="0.01" value="0.50" id="nnn" style="flex:1"><button class="stepper-btn" onclick="stepSlider('nnn', 0.01)">+</button></div>
         </div>
-        <div class="note" id="settingsRentNote"></div>
+        <div class="note" id="rentNote"></div>
       </div>
       <div class="card">
         <div class="card-title" style="color:var(--gold)">Loan</div>
         <div class="slider-row">
           <div class="slider-header"><span class="slider-label">Loan amount</span><span class="slider-value" id="loanAmtLabel">$700,000</span></div>
-          <input type="range" min="200000" max="1500000" step="25000" value="700000" id="loanAmt">
+          <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('loanAmt', -25000)">-</button><input type="range" min="0" max="1500000" step="25000" value="700000" id="loanAmt" style="flex:1"><button class="stepper-btn" onclick="stepSlider('loanAmt', 25000)">+</button></div>
         </div>
         <div class="slider-row">
           <div class="slider-header"><span class="slider-label">Interest rate (%)</span><span class="slider-value" id="loanRateLabel">9%</span></div>
-          <input type="range" min="5" max="14" step="0.25" value="9" id="loanRate">
+          <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('loanRate', -0.01)">-</button><input type="range" min="0" max="14" step="0.01" value="9" id="loanRate" style="flex:1"><button class="stepper-btn" onclick="stepSlider('loanRate', 0.01)">+</button></div>
         </div>
         <div class="slider-row">
           <div class="slider-header"><span class="slider-label">Term (years)</span><span class="slider-value" id="loanYearsLabel">30 yrs</span></div>
-          <input type="range" min="10" max="30" step="5" value="30" id="loanYears">
+          <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('loanYears', -5)">-</button><input type="range" min="10" max="30" step="5" value="30" id="loanYears" style="flex:1"><button class="stepper-btn" onclick="stepSlider('loanYears', 5)">+</button></div>
         </div>
-        <div class="note" id="settingsLoanNote"></div>
+        <div class="note" id="loanNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LOAN PAYOFF ══ -->
+  <div class="tab-panel" id="tab-loan">
+    <div class="card" style="background:var(--bg3);border-color:var(--border2)">
+      <div class="note" style="margin-top:0">Uses your loan terms from Settings as the starting principal, rate, and term. Model how extra monthly principal payments shorten the payoff and cut total interest.</div>
+    </div>
+
+    <div class="grid-2">
+      <!-- LEFT: controls -->
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Loan Terms</div>
+          <div class="grid-3" style="grid-template-columns:1fr 1fr">
+            <div class="slider-row" style="margin-bottom:0">
+              <div class="slider-header"><span class="slider-label">Principal</span><span class="slider-value" id="loanPrincipalLabel">$700,000</span></div>
+              <input type="number" id="loanPrincipal" value="700000" step="5000" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-family:'DM Mono',monospace;font-size:13px;padding:6px 8px;">
+            </div>
+            <div class="slider-row" style="margin-bottom:0">
+              <div class="slider-header"><span class="slider-label">Rate (%)</span><span class="slider-value" id="loanPRateLabel">9.00%</span></div>
+              <input type="number" id="loanPRate" value="9" step="0.01" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-family:'DM Mono',monospace;font-size:13px;padding:6px 8px;">
+            </div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="grid-3" style="grid-template-columns:1fr 1fr">
+            <div class="slider-row" style="margin-bottom:0">
+              <div class="slider-header"><span class="slider-label">Term (years)</span><span class="slider-value" id="loanPYearsLabel">30</span></div>
+              <input type="number" id="loanPYears" value="30" step="1" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-family:'DM Mono',monospace;font-size:13px;padding:6px 8px;">
+            </div>
+            <div class="slider-row" style="margin-bottom:0">
+              <div class="slider-header"><span class="slider-label">Start date</span></div>
+              <input type="text" id="loanStartDate" value="2026-08-01" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-family:'DM Mono',monospace;font-size:13px;padding:6px 8px;">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Monthly Cash Available</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Net monthly cash</span><span class="slider-value" id="loanCashLabel">$15,000</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('loanCashAvail', -50)">-</button><input type="range" min="0" max="25000" step="50" value="15000" id="loanCashAvail" style="flex:1"><button class="stepper-btn" onclick="stepSlider('loanCashAvail', 50)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">% committed to extra principal</span><span class="slider-value" id="loanCommitLabel">100%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('loanCommitPct', -5)">-</button><input type="range" min="0" max="100" step="5" value="100" id="loanCommitPct" style="flex:1"><button class="stepper-btn" onclick="stepSlider('loanCommitPct', 5)">+</button></div>
+          </div>
+          <div class="note">Standard payment is covered first. The remaining committed share goes to extra principal. Keep below 100% to leave a reserve buffer.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: results -->
+      <div class="col">
+        <div class="card">
+          <div class="card-title">Payoff Summary</div>
+          <div class="grid-3" style="grid-template-columns:1fr 1fr">
+            <div class="tile ok"><div class="tile-label">Payoff Time</div><div class="tile-value" id="loanPayoffTime" style="font-size:20px">—</div><div class="be-tile-unit" id="loanPayoffDate"></div></div>
+            <div class="tile neutral"><div class="tile-label">Monthly Payment</div><div class="tile-value" id="loanStdPayment" style="font-size:20px">—</div><div class="be-tile-unit">Standard P&amp;I</div></div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="grid-3" style="grid-template-columns:1fr 1fr">
+            <div class="tile neutral"><div class="tile-label">Extra Principal/mo</div><div class="tile-value" id="loanExtraPayment" style="font-size:20px">—</div><div class="be-tile-unit" id="loanExtraSub"></div></div>
+            <div class="tile bad"><div class="tile-label">Total Interest Paid</div><div class="tile-value" id="loanTotalInterest" style="font-size:20px">—</div><div class="be-tile-unit">vs standard pace</div></div>
+          </div>
+
+          <div class="be-section" style="margin-top:16px;padding:16px 18px">
+            <div class="be-title" style="margin-bottom:6px">Interest Saved vs. Standard Schedule</div>
+            <div style="font-size:32px;font-weight:300;color:var(--green-hi)" id="loanInterestSaved">$0</div>
+          </div>
+
+          <div class="note" id="loanFloatNote" style="font-style:normal"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Standard vs. Accelerated</div>
+          <div id="loanCompareRows"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-title">Amortization Schedule (Accelerated)</div>
+      <div style="max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
+        <table style="width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:12px">
+          <thead style="position:sticky;top:0;background:var(--bg2);z-index:1">
+            <tr>
+              <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--cream);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Month</th>
+              <th style="text-align:right;padding:8px 10px;border-bottom:2px solid var(--cream);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Payment</th>
+              <th style="text-align:right;padding:8px 10px;border-bottom:2px solid var(--cream);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Extra</th>
+              <th style="text-align:right;padding:8px 10px;border-bottom:2px solid var(--cream);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Interest</th>
+              <th style="text-align:right;padding:8px 10px;border-bottom:2px solid var(--cream);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Principal</th>
+              <th style="text-align:right;padding:8px 10px;border-bottom:2px solid var(--cream);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="loanAmortBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="note" style="text-align:center">Estimates only — confirm prepayment terms with your lender before committing to this schedule.</div>
+  </div>
+
+  <!-- ══════════════ MARKETING ══════════════ -->
+  <div class="tab-panel" id="tab-marketing">
+    <div class="grid-2">
+      <div class="col">
+        <div class="card">
+          <div class="card-title" style="color:var(--acc)">Monthly Marketing Budget</div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Social media ads ($/mo)</span><span class="slider-value" id="mktSocialLabel">$300</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('mktSocial', -10)">-</button><input type="range" min="0" max="3000" step="10" value="300" id="mktSocial" style="flex:1"><button class="stepper-btn" onclick="stepSlider('mktSocial', 10)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Google / local ads ($/mo)</span><span class="slider-value" id="mktGoogleLabel">$200</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('mktGoogle', -10)">-</button><input type="range" min="0" max="3000" step="10" value="200" id="mktGoogle" style="flex:1"><button class="stepper-btn" onclick="stepSlider('mktGoogle', 10)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Influencer / collabs ($/mo)</span><span class="slider-value" id="mktInfluencerLabel">$150</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('mktInfluencer', -10)">-</button><input type="range" min="0" max="3000" step="10" value="150" id="mktInfluencer" style="flex:1"><button class="stepper-btn" onclick="stepSlider('mktInfluencer', 10)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Print / flyers / events ($/mo)</span><span class="slider-value" id="mktPrintLabel">$100</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('mktPrint', -10)">-</button><input type="range" min="0" max="2000" step="10" value="100" id="mktPrint" style="flex:1"><button class="stepper-btn" onclick="stepSlider('mktPrint', 10)">+</button></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header"><span class="slider-label">Loyalty / promo discounts ($/mo)</span><span class="slider-value" id="mktLoyaltyLabel">$50</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><button class="stepper-btn" onclick="stepSlider('mktLoyalty', -10)">-</button><input type="range" min="0" max="2000" step="10" value="50" id="mktLoyalty" style="flex:1"><button class="stepper-btn" onclick="stepSlider('mktLoyalty', 10)">+</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-title" style="color:var(--acc)">Marketing Summary</div>
+          <div id="mktSummaryRows"></div>
+          <div style="height:1px;background:var(--border);margin:10px 0"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-size:15px;font-weight:600;color:var(--cream)">Total/mo</span>
+            <span style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--acc)" id="mktTotal">$800</span>
+          </div>
+          <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:11px;color:var(--dim)" id="mktPctRev"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -402,161 +602,337 @@
 </main>
 
 <script>
+// ── Helpers ──────────────────────────────────────────────
 const fmt  = n => n < 0 ? `-$${Math.abs(Math.round(n)).toLocaleString()}` : `$${Math.round(n).toLocaleString()}`;
 const fmtD = n => `$${n.toFixed(2)}`;
+const pct  = n => `${(n*100).toFixed(1)}%`;
 const $    = id => document.getElementById(id);
 
 function loanPayment(p, r, y) {
-  const mr = r / 12, n = y * 12;
+  if (p <= 0) return 0;
+  const mr = r/12, n = y*12;
+  if (mr === 0) return n > 0 ? p/n : 0;
   return (p * mr * Math.pow(1+mr,n)) / (Math.pow(1+mr,n) - 1);
 }
 
+function shiftDuration(start, end) {
+  if (!start || !end) return '';
+  const [sh,sm] = start.split(':').map(Number);
+  const [eh,em] = end.split(':').map(Number);
+  let mins = (eh*60+em) - (sh*60+sm);
+  if (mins < 0) mins += 1440;
+  const h = Math.floor(mins/60), m = mins%60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
+
+// ── Loan Payoff helpers ─────────────────────────────────────
+const fmtUSD = n => n.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0});
+const fmtUSDPrecise = n => n.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2});
+
+function monthlyPaymentSimple(P, annualRatePct, years) {
+  if (P <= 0) return 0;
+  const r = annualRatePct/100/12;
+  const n = years*12;
+  if (r === 0) return n > 0 ? P/n : 0;
+  return P * r / (1 - Math.pow(1+r, -n));
+}
+
+function buildLoanSchedule(P, annualRatePct, years, extraPerMonth) {
+  const r = annualRatePct/100/12;
+  const stdPay = monthlyPaymentSimple(P, annualRatePct, years);
+  let balance = P, month = 0, totalInterest = 0;
+  const rows = [];
+  const maxMonths = years*12*2;
+
+  while (balance > 0.01 && month < maxMonths) {
+    month++;
+    const interest = balance * r;
+    let payment = stdPay;
+    if (payment > balance + interest) payment = balance + interest;
+    let principalPaid = payment - interest;
+    let extraApplied = Math.min(extraPerMonth, Math.max(0, balance - principalPaid));
+
+    let totalPrincipal = principalPaid + extraApplied;
+    if (totalPrincipal > balance) totalPrincipal = balance;
+    balance -= totalPrincipal;
+    totalInterest += interest;
+
+    rows.push({ month, payment: payment + extraApplied, extra: extraApplied, interest, principal: totalPrincipal, balance: Math.max(balance,0) });
+    if (balance <= 0.01) break;
+  }
+  return { rows, totalInterest, months: month, stdPay };
+}
+
+function renderLoanTab() {
+  // One-time sync: pull principal/rate/term from Loan settings if not yet touched
+  if (!loanInitialized) {
+    LS.principal = S.loanAmt;
+    LS.rate = S.loanRate;
+    LS.years = S.loanYears;
+    $('loanPrincipal').value = LS.principal;
+    $('loanPRate').value = LS.rate;
+    $('loanPYears').value = LS.years;
+    loanInitialized = true;
+  }
+
+  $('loanPrincipalLabel').textContent = fmtUSD(LS.principal);
+  $('loanPRateLabel').textContent = LS.rate.toFixed(2) + '%';
+  $('loanPYearsLabel').textContent = LS.years;
+  $('loanCashLabel').textContent = fmtUSD(LS.cashAvail);
+  $('loanCommitLabel').textContent = LS.commitPct + '%';
+
+  const stdPay = monthlyPaymentSimple(LS.principal, LS.rate, LS.years);
+  const committedCash = LS.cashAvail * (LS.commitPct/100);
+  const extra = Math.max(0, committedCash - stdPay);
+
+  const sched = buildLoanSchedule(LS.principal, LS.rate, LS.years, extra);
+  const stdSched = buildLoanSchedule(LS.principal, LS.rate, LS.years, 0);
+
+  const yrs = sched.months/12;
+  $('loanPayoffTime').textContent = yrs.toFixed(1) + ' yrs';
+
+  const start = new Date(LS.startDate || '2026-08-01');
+  const payoffDate = new Date(start);
+  payoffDate.setMonth(payoffDate.getMonth() + sched.months);
+  $('loanPayoffDate').textContent = 'Around ' + payoffDate.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+
+  $('loanStdPayment').textContent = fmtUSD(stdPay);
+  $('loanExtraPayment').textContent = fmtUSD(extra);
+  $('loanExtraSub').textContent = extra <= 0 ? 'No surplus at this level' : 'Paid each month';
+  $('loanTotalInterest').textContent = fmtUSD(sched.totalInterest);
+
+  const saved = stdSched.totalInterest - sched.totalInterest;
+  $('loanInterestSaved').textContent = fmtUSD(Math.max(0, saved));
+
+  $('loanCompareRows').innerHTML = `
+    <div class="pl-row"><span class="pl-label">Years to pay off</span><span class="pl-value" style="font-family:'DM Mono',monospace"><span style="color:var(--dim);text-decoration:line-through;margin-right:8px">${LS.years.toFixed(1)} yrs</span><span style="color:var(--green-hi);font-weight:600">${yrs.toFixed(1)} yrs</span></span></div>
+    <div class="pl-total-line"></div>
+    <div class="pl-row"><span class="pl-label">Total paid (P+I)</span><span class="pl-value" style="font-family:'DM Mono',monospace"><span style="color:var(--dim);text-decoration:line-through;margin-right:8px">${fmtUSD(stdSched.totalInterest + LS.principal)}</span><span style="color:var(--green-hi);font-weight:600">${fmtUSD(sched.totalInterest + LS.principal)}</span></span></div>
+    <div class="pl-total-line"></div>
+    <div class="pl-row"><span class="pl-label">Total interest</span><span class="pl-value" style="font-family:'DM Mono',monospace"><span style="color:var(--dim);text-decoration:line-through;margin-right:8px">${fmtUSD(stdSched.totalInterest)}</span><span style="color:var(--green-hi);font-weight:600">${fmtUSD(sched.totalInterest)}</span></span></div>
+  `;
+
+  const floatNote = $('loanFloatNote');
+  floatNote.innerHTML = extra <= 0
+    ? `<strong style="color:var(--cream)">No extra principal being applied.</strong> Increase your committed cash percentage or net monthly cash to start accelerating payoff.`
+    : `<strong style="color:var(--cream)">Monthly extra payments active.</strong> Every dollar of extra principal immediately reduces your balance and stops accruing ${LS.rate.toFixed(2)}% interest. This is the fastest payoff path.`;
+
+  const tbody = $('loanAmortBody');
+  tbody.innerHTML = '';
+  sched.rows.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--border)';
+    if (row.month % 12 === 0) { tr.style.fontWeight = '700'; tr.style.background = 'var(--bg3)'; }
+    tr.innerHTML = `
+      <td style="padding:6px 10px;text-align:left">${row.month}</td>
+      <td style="padding:6px 10px;text-align:right">${fmtUSDPrecise(row.payment)}</td>
+      <td style="padding:6px 10px;text-align:right">${fmtUSDPrecise(row.extra)}</td>
+      <td style="padding:6px 10px;text-align:right">${fmtUSDPrecise(row.interest)}</td>
+      <td style="padding:6px 10px;text-align:right">${fmtUSDPrecise(row.principal)}</td>
+      <td style="padding:6px 10px;text-align:right">${fmtUSDPrecise(row.balance)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function wireLoanTab() {
+  $('loanPrincipal').addEventListener('input', e => { LS.principal = parseFloat(e.target.value) || 0; renderLoanTab(); });
+  $('loanPRate').addEventListener('input', e => { LS.rate = parseFloat(e.target.value) || 0; renderLoanTab(); });
+  $('loanPYears').addEventListener('input', e => { LS.years = parseFloat(e.target.value) || 30; renderLoanTab(); });
+  $('loanStartDate').addEventListener('input', e => { LS.startDate = e.target.value; renderLoanTab(); });
+  $('loanCashAvail').addEventListener('input', e => { LS.cashAvail = Number(e.target.value); renderLoanTab(); });
+  $('loanCommitPct').addEventListener('input', e => { LS.commitPct = Number(e.target.value); renderLoanTab(); });
+}
+
+// ── Loan Payoff Tool State ──────────────────────────────────
+const LS = {
+  principal: 700000, rate: 9.0, years: 30, startDate: '2026-08-01',
+  cashAvail: 15000, commitPct: 100,
+};
+let loanInitialized = false;
+
+// ── State ─────────────────────────────────────────────────
 const S = {
-  totalSqft: 4000, baseRent: 2.60, nnn: 0.50,
+  sqft: 4000, baseRent: 2.60, nnn: 0.50,
   loanAmt: 700000, loanRate: 9, loanYears: 30,
-  coffeeCups: 200, coffeeTicket: 6, coffeeCOGS: 28,
-  coffeeRoyalty: 4, coffeeUtils: 1200, coffeeMisc: 500,
-  coffeeHoursOpen: 10, coffeeDaysWeek: 7,
+  cups: 200, ticket: 6,
+  hoursOpen: 10, daysWeek: 7,
+  cogs: 28, royalty: 4, ccFee: 2.6, ccPct: 80,
+  utils: 2200, mkt: 800, misc: 500, insurance: 300,
+  mktSocial: 300, mktGoogle: 200, mktInfluencer: 150, mktPrint: 100, mktLoyalty: 50,
   staff: [
-    { role: 'Barista (PT)',    count: 4, wage: 16, hours: 25 },
-    { role: 'Shift Lead (PT)', count: 2, wage: 20, hours: 25 },
+    { role: 'Barista (PT)',    count: 4, wage: 16, hours: 25, shiftStart: '07:00', shiftEnd: '15:00' },
+    { role: 'Shift Lead (PT)', count: 2, wage: 20, hours: 25, shiftStart: '07:00', shiftEnd: '15:00' },
   ],
 };
 
+// ── Calc ──────────────────────────────────────────────────
 function calc() {
-  const rent      = S.totalSqft * (S.baseRent + S.nnn);
-  const debt      = loanPayment(S.loanAmt, S.loanRate/100, S.loanYears);
-  const daysMonth = (S.coffeeDaysWeek / 7) * 30.4;
-  const rev       = S.coffeeCups * S.coffeeTicket * daysMonth;
-  const cogs      = rev * (S.coffeeCOGS / 100);
-  const royalty   = rev * (S.coffeeRoyalty / 100);
-  const labor     = S.staff.reduce((a,r) => a + r.count*r.wage*r.hours*4.33, 0) * 1.12;
-  const costs     = rent + debt + cogs + royalty + labor + S.coffeeUtils + S.coffeeMisc;
-  const net       = rev - costs;
-  const fixed     = rent + debt + royalty + labor + S.coffeeUtils + S.coffeeMisc;
-  const contrib   = S.coffeeTicket * (1 - S.coffeeCOGS/100);
-  const be        = Math.ceil(fixed / (contrib * daysMonth));
-  return { rent, debt, rev, cogs, royalty, labor, costs, net, fixed, contrib, be, daysMonth,
-           workers: S.staff.reduce((a,r)=>a+r.count,0) };
+  const rent  = S.sqft * (S.baseRent + S.nnn);
+  const debt  = loanPayment(S.loanAmt, S.loanRate/100, S.loanYears);
+  const daysMonth = (S.daysWeek/7) * 30.4;
+  const rev   = S.cups * S.ticket * daysMonth;
+  const cogsAmt    = rev * (S.cogs/100);
+  const royaltyAmt = rev * (S.royalty/100);
+  const ccAmt      = rev * (S.ccPct/100) * (S.ccFee/100);
+  const labor = S.staff.reduce((a,r) => a + r.count*r.wage*r.hours*4.33, 0) * 1.12;
+  const totalCosts = rent + debt + cogsAmt + royaltyAmt + ccAmt + labor + S.utils + S.mkt + S.misc + S.insurance;
+  const net   = rev - totalCosts;
+  const fixed = rent + debt + royaltyAmt + labor + S.utils + S.mkt + S.misc + S.insurance;
+  const contrib = S.ticket * (1 - S.cogs/100);
+  const be    = Math.ceil(fixed / (contrib * daysMonth));
+  const workers = S.staff.reduce((a,r) => a+r.count, 0);
+  return { rent, debt, daysMonth, rev, cogsAmt, royaltyAmt, ccAmt, labor, totalCosts, net, fixed, contrib, be, workers };
 }
 
+// ── Render ────────────────────────────────────────────────
 function render() {
   const C = calc();
   const ok = C.net >= 0;
 
+  $('headerEyebrow').textContent = `Store Front — ${S.sqft.toLocaleString()} SF`;
 
+  // Banner
   $('mainBanner').className = 'banner ' + (ok ? 'positive' : 'negative');
-  $('mainNet').innerHTML = fmt(C.net) + '<sup>/mo</sup>';
-  $('annualNet').textContent     = fmt(C.net * 12);
-  $('monthlyRev').textContent    = fmt(C.rev);
-  $('totalWorkers').textContent  = C.workers + ' (+ you)';
-  $('profitMargin').textContent  = C.rev > 0 ? (C.net/C.rev*100).toFixed(1)+'%' : '—';
+  $('bannerNet').innerHTML   = fmt(C.net) + '<sup>/mo</sup>';
+  $('annualNet').textContent  = fmt(C.net * 12);
+  $('monthlyRev').textContent = fmt(C.rev);
+  $('profitMargin').textContent = pct(C.net / C.rev);
+  $('totalWorkers').textContent = C.workers + ' + you';
+  const paybackYrs = C.loanAmt / Math.max(C.net * 12, 1);
+  $('loanPayback').textContent = ok ? `${paybackYrs.toFixed(1)} yrs` : 'N/A';
 
-  // Summary tiles
-  $('ovRevTile').textContent     = fmt(C.rev);
-  $('ovCostTile').textContent    = fmt(C.costs);
-  $('ovNetTile').className       = 'tile ' + (ok ? 'positive' : 'negative');
-  $('ovNetTileVal').textContent  = fmt(C.net);
+  // Overview P&L
+  $('ovPLRows').innerHTML = plRows([
+    ['Revenue',        C.rev,           'income'],
+    ['COGS',          -C.cogsAmt],
+    ['Rent',          -C.rent],
+    ['Debt service',  -C.debt],
+    ['Royalty',       -C.royaltyAmt],
+    ['Labor',         -C.labor],
+    ['CC processing', -C.ccAmt],
+    ['Utilities',     -S.utils],
+    ['Insurance',     -S.insurance],
+    ['Marketing',     -S.mkt],
+    ['Misc',          -S.misc],
+    ['Net',            C.net,           'total'],
+  ]);
 
-  // Cost breakdown (two columns)
-  const leftRows = [
-    ['Rent (base + NNN)', C.rent],
-    ['Loan',  C.debt],
-    ['COGS',              C.cogs],
-    ['Franchise royalty', C.royalty],
-  ];
-  const rightRows = [
-    ['Labor (w/ payroll tax)', C.labor],
-    ['Utilities',              S.coffeeUtils],
-    ['Misc',                   S.coffeeMisc],
-    ['Total costs',            C.costs],
-  ];
-  const rowHTML = rows => rows.map(([l,v],i) => {
-    const isTotal = l === 'Total costs';
-    return `<div class="pl-row" style="${isTotal?'margin-top:8px;padding-top:8px;border-top:1px solid var(--border)':''}">
-      <span class="pl-row-label" style="${isTotal?'color:var(--cream);font-weight:600':''}">${l}</span>
-      <span class="pl-row-value" style="color:${isTotal?'#e0a060':'#c0a060'};${isTotal?'font-weight:600':''}">${fmt(v)}</span>
-    </div>`;
-  }).join('');
-  $('costBreakdownLeft').innerHTML  = rowHTML(leftRows);
-  $('costBreakdownRight').innerHTML = rowHTML(rightRows);
+  // Overview BE
+  $('ovFixed').textContent  = fmt(C.fixed);
+  $('ovContrib').textContent = fmtD(C.contrib);
+  $('ovBEVal').textContent   = C.be;
+  $('ovBETile').className    = 'tile ' + (S.cups >= C.be ? 'ok' : 'bad');
+  $('ovBeStatus').style.color = ok ? 'var(--green-hi)' : 'var(--red-hi)';
+  $('ovBeStatus').textContent = S.cups >= C.be
+    ? `At ${S.cups} cups/day you are ${S.cups - C.be} cups above break-even.`
+    : `At ${S.cups} cups/day you need ${C.be - S.cups} more cups/day to break even.`;
+  $('ovBeMeta').textContent = `Fixed costs: ${fmt(C.fixed)}/mo | Each cup at $${S.ticket} with ${S.cogs}% COGS nets ${fmtD(C.contrib)}`;
 
-  // Break-even (overview)
-  $('coffeeFixed').textContent  = fmt(C.fixed);
-  $('coffeeContrib').textContent = fmtD(C.contrib);
-  $('coffeeBEVal').textContent  = C.be;
-  $('coffeeBETile').className   = 'tile ' + (S.coffeeCups >= C.be ? 'positive' : 'negative');
-  $('coffeeBeStatus').style.color = S.coffeeCups >= C.be ? 'var(--green-hi)' : 'var(--red-hi)';
-  $('coffeeBeStatus').textContent = S.coffeeCups >= C.be
-    ? `At ${S.coffeeCups} cups/day you're ${S.coffeeCups - C.be} cups above break-even.`
-    : `At ${S.coffeeCups} cups/day you need ${C.be - S.coffeeCups} more cups/day to break even.`;
-  $('coffeeBeMetaSub').textContent = `Fixed costs: ${fmt(C.fixed)}/mo | Each cup at $${S.coffeeTicket} with ${S.coffeeCOGS}% COGS nets ${fmtD(C.contrib)} contribution`;
+  // Schedule summary
+  $('scheduleSummary').innerHTML = `
+    <div class="pl-row"><span class="pl-label">Hours per day</span><span class="pl-value" style="color:var(--gold-text);font-family:'DM Mono',monospace">${S.hoursOpen} hrs</span></div>
+    <div class="pl-row"><span class="pl-label">Days per week</span><span class="pl-value" style="color:var(--gold-text);font-family:'DM Mono',monospace">${S.daysWeek} days</span></div>
+    <div class="pl-row"><span class="pl-label">Operating days/mo</span><span class="pl-value" style="color:var(--gold-text);font-family:'DM Mono',monospace">${Math.round(C.daysMonth)} days</span></div>
+    <div class="pl-row"><span class="pl-label">Cups per month</span><span class="pl-value" style="color:var(--gold-text);font-family:'DM Mono',monospace">${Math.round(S.cups * C.daysMonth).toLocaleString()}</span></div>
+  `;
 
-  // Coffee tab labels
-  $('coffeeCupsLabel').textContent    = S.coffeeCups;
-  $('coffeeTicketLabel').textContent  = `$${Number(S.coffeeTicket).toFixed(2)}`;
-  $('coffeeHoursLabel').textContent   = `${S.coffeeHoursOpen} hrs`;
-  $('coffeeDaysLabel').textContent    = `${S.coffeeDaysWeek} day${S.coffeeDaysWeek!==1?'s':''}`;
-  $('coffeeCOGSLabel').textContent    = S.coffeeCOGS + '%';
-  $('coffeeRoyaltyLabel').textContent = S.coffeeRoyalty + '%';
-  $('coffeeUtilsLabel').textContent   = `$${Number(S.coffeeUtils).toLocaleString()}`;
-  $('coffeeMiscLabel').textContent    = `$${Number(S.coffeeMisc).toLocaleString()}`;
-  $('coffeeRevNote').textContent      = `Monthly revenue: ${fmt(C.rev)} — open ${S.coffeeHoursOpen} hrs/day, ${S.coffeeDaysWeek} days/wk (${Math.round(C.daysMonth)} days/mo)`;
+  // Revenue tab
+  $('cupsLabel').textContent   = S.cups;
+  $('ticketLabel').textContent = `$${Number(S.ticket).toFixed(2)}`;
+  $('hoursLabel').textContent  = `${S.hoursOpen} hrs`;
+  $('daysLabel').textContent   = `${S.daysWeek} day${S.daysWeek !== 1 ? 's' : ''}`;
+  $('revNote').textContent     = `Monthly revenue: ${fmt(C.rev)}`;
+  $('schedNote').textContent   = `${Math.round(C.daysMonth)} operating days/mo — ${Math.round(S.cups * C.daysMonth).toLocaleString()} cups/mo`;
+  $('revBreakdown').innerHTML  = `
+    <div class="pl-row"><span class="pl-label">Cups/day</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">${S.cups}</span></div>
+    <div class="pl-row"><span class="pl-label">Avg ticket</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">$${Number(S.ticket).toFixed(2)}</span></div>
+    <div class="pl-row"><span class="pl-label">Operating days/mo</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">${Math.round(C.daysMonth)}</span></div>
+    <div class="pl-total-line"></div>
+    <div class="pl-row"><span class="pl-label" style="color:var(--cream);font-weight:600">Monthly Revenue</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--green-hi);font-weight:600">${fmt(C.rev)}</span></div>
+    <div style="height:16px"></div>
+    <div class="pl-row"><span class="pl-label">Daily revenue</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">${fmt(S.cups * S.ticket)}</span></div>
+    <div class="pl-row"><span class="pl-label">Weekly revenue</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">${fmt(S.cups * S.ticket * S.daysWeek)}</span></div>
+    <div class="pl-row"><span class="pl-label">Annual revenue</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">${fmt(C.rev * 12)}</span></div>
+  `;
 
-  // P&L
-  const plData = [
-    ['Revenue',           C.rev,           'income'],
-    ['COGS',             -C.cogs,          ''],
-    ['Rent',             -C.rent,          ''],
-    ['Debt service',     -C.debt,          ''],
-    ['Royalty',          -C.royalty,       ''],
-    ['Labor',            -C.labor,         ''],
-    ['Utilities',        -S.coffeeUtils,   ''],
-    ['Misc',             -S.coffeeMisc,    ''],
-    ['Net',               C.net,           'total'],
-  ];
-  $('coffeePLRows').innerHTML = plData.map(([l,v,cls]) => {
-    const isTotal = cls === 'total', isIncome = cls === 'income';
-    const color = isIncome ? 'var(--green-hi)' : isTotal ? (v>=0?'var(--green-hi)':'var(--red-hi)') : '#c0a060';
-    const divider = isTotal ? '<div style="height:1px;background:var(--border);margin:6px 0"></div>' : '';
-    return `${divider}<div class="pl-row"><span class="pl-row-label" style="${isTotal?'color:var(--cream);font-weight:600':''}">${l}</span><span class="pl-row-value" style="color:${color};${isTotal?'font-weight:600':''}">${fmt(v)}</span></div>`;
-  }).join('');
+  // Costs tab
+  $('cogsLabel').textContent    = S.cogs + '%';
+  $('royaltyLabel').textContent = S.royalty + '%';
+  $('ccFeeLabel').textContent   = S.ccFee.toFixed(1) + '%';
+  $('ccPctLabel').textContent   = S.ccPct + '%';
+  $('utilsLabel').textContent   = `$${Number(S.utils).toLocaleString()}`;
+  $('insuranceLabel').textContent = `$${Number(S.insurance).toLocaleString()}`;
+  $('mktLabel').textContent     = `$${Number(S.mkt).toLocaleString()}`;
+  $('miscLabel').textContent    = `$${Number(S.misc).toLocaleString()}`;
+  $('fullPL').innerHTML = plRows([
+    ['Revenue',        C.rev,           'income'],
+    ['COGS',          -C.cogsAmt],
+    ['Rent',          -C.rent],
+    ['Debt service',  -C.debt],
+    ['Royalty',       -C.royaltyAmt],
+    ['Labor',         -C.labor],
+    ['CC processing', -C.ccAmt],
+    ['Utilities',     -S.utils],
+    ['Insurance',     -S.insurance],
+    ['Marketing',     -S.mkt],
+    ['Misc',          -S.misc],
+    ['Net Profit',     C.net,           'total'],
+  ]);
 
-  // Break-even (coffee tab)
-  const beOk = S.coffeeCups >= C.be;
-  $('coffeeBETile1').className = 'be-tile ' + (beOk?'ok':'bad');
-  $('coffeeBETile2').className = 'be-tile ' + (beOk?'ok':'bad');
-  $('coffeeBENum1').textContent = C.be;
-  $('coffeeBENum2').textContent = S.coffeeCups;
-  $('coffeeBEMsg').style.color = beOk ? 'var(--green-hi)' : 'var(--red-hi)';
-  $('coffeeBEMsg').textContent = beOk
-    ? `${S.coffeeCups - C.be} cups/day above break-even.`
-    : `Need ${C.be - S.coffeeCups} more cups/day to break even.`;
-  $('coffeeBEExtra').textContent = `Each cup nets ${fmtD(C.contrib)} after COGS. Fixed costs: ${fmt(C.fixed)}/mo.`;
-
-  // Staffing header
-  $('coffeeStaffTitle').textContent = `Staffing — ${C.workers} workers (+ you)`;
-  $('coffeeStaffNote').textContent  = `Total labor: ${fmt(C.labor)}/mo (incl. 12% payroll tax)`;
+  // Staffing tab
+  $('staffTitle').textContent = `Staffing — ${C.workers} workers + you (manager, $0)`;
+  $('staffNote').textContent  = `Total labor: ${fmt(C.labor)}/mo (incl. 12% payroll tax)`;
   renderStaff();
+  const beOk = S.cups >= C.be;
+  $('beTile1').className = 'be-tile ' + (beOk ? 'ok' : 'bad');
+  $('beTile2').className = 'be-tile ' + (beOk ? 'ok' : 'bad');
+  $('beNum1').textContent = C.be;
+  $('beNum2').textContent = S.cups;
+  $('beMsg').style.color  = beOk ? 'var(--green-hi)' : 'var(--red-hi)';
+  $('beMsg').textContent  = beOk
+    ? `${S.cups - C.be} cups/day above break-even.`
+    : `Need ${C.be - S.cups} more cups/day to break even.`;
+  $('beExtra').textContent = `Each cup nets ${fmtD(C.contrib)} after COGS. Fixed costs: ${fmt(C.fixed)}/mo.`;
+
+  // Labor detail
+  $('laborDetail').innerHTML = S.staff.map(s => {
+    const cost = s.count * s.wage * s.hours * 4.33 * 1.12;
+    const dur  = shiftDuration(s.shiftStart, s.shiftEnd);
+    return `<div class="pl-row"><span class="pl-label">${s.role} ×${s.count} ${dur ? '('+dur+')' : ''}</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-text)">${fmt(cost)}/mo</span></div>`;
+  }).join('') + `<div class="pl-total-line"></div><div class="pl-row"><span class="pl-label" style="color:var(--cream);font-weight:600">Total labor</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--acc);font-weight:600">${fmt(C.labor)}/mo</span></div>`;
 
   // Settings
-  $('sqftLabel').textContent      = S.totalSqft.toLocaleString() + ' SF';
-  $('baseRentLabel').textContent  = `$${S.baseRent.toFixed(2)}`;
-  $('nnnLabel').textContent       = `$${S.nnn.toFixed(2)}`;
-  $('loanAmtLabel').textContent   = `$${S.loanAmt.toLocaleString()}`;
-  $('loanRateLabel').textContent  = S.loanRate + '%';
-  $('loanYearsLabel').textContent = S.loanYears + ' yrs';
-  $('settingsRentNote').textContent = `Total rent: ${fmt(S.totalSqft*(S.baseRent+S.nnn))}/mo on ${S.totalSqft.toLocaleString()} SF`;
-  $('settingsLoanNote').textContent = `Monthly payment: ${fmt(loanPayment(S.loanAmt,S.loanRate/100,S.loanYears))}`;
+  $('sqftLabel').textContent     = `${S.sqft.toLocaleString()} SF`;
+  $('baseRentLabel').textContent = `$${S.baseRent.toFixed(2)}`;
+  $('nnnLabel').textContent      = `$${S.nnn.toFixed(2)}`;
+  $('loanAmtLabel').textContent  = `$${S.loanAmt.toLocaleString()}`;
+  $('loanRateLabel').textContent = `${S.loanRate}%`;
+  $('loanYearsLabel').textContent= `${S.loanYears} yrs`;
+  $('rentNote').textContent      = `Monthly rent: ${fmt(C.rent)} on ${S.sqft.toLocaleString()} SF`;
+  $('loanNote').textContent      = `Monthly payment: ${fmt(C.debt)}`;
 }
 
+// ── P&L helper ────────────────────────────────────────────
+function plRows(rows) {
+  return rows.map(([label, val, cls]) => {
+    const isTotal  = cls === 'total';
+    const isIncome = cls === 'income';
+    const color = isIncome ? 'var(--green-hi)' : isTotal ? (val >= 0 ? 'var(--green-hi)' : 'var(--red-hi)') : 'var(--gold-dim)';
+    const div = isTotal ? '<div class="pl-total-line"></div>' : '';
+    const bold = isTotal ? 'font-weight:600' : '';
+    const lclr = isTotal ? 'color:var(--cream);' : '';
+    return `${div}<div class="pl-row"><span class="pl-label" style="${lclr}${bold}">${label}</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:${color};${bold}">${fmt(val)}</span></div>`;
+  }).join('');
+}
+
+// ── Staff rendering ───────────────────────────────────────
 function renderStaff() {
-  const list = $('coffeeStaffList');
+  const list = $('staffList');
   list.innerHTML = '';
   S.staff.forEach((s, i) => {
-    const div = document.createElement('div');
-    div.className = 'staff-entry';
     const cost = s.count * s.wage * s.hours * 4.33 * 1.12;
+    const div  = document.createElement('div');
+    div.className = 'staff-entry';
     div.innerHTML = `
       <div class="staff-entry-header">
         <input class="staff-role-input" type="text" value="${s.role}" data-idx="${i}" data-field="role">
@@ -564,62 +940,209 @@ function renderStaff() {
       </div>
       <div class="staff-fields">
         <div class="staff-field"><label>Count</label><input type="number" value="${s.count}" min="1" max="20" step="1" data-idx="${i}" data-field="count"></div>
-        <div class="staff-field"><label>$/hr</label><input type="number" value="${s.wage}" min="15" max="40" step="0.5" data-idx="${i}" data-field="wage"></div>
+        <div class="staff-field"><label>$/hr</label><input type="number" value="${s.wage}" min="15" max="50" step="0.5" data-idx="${i}" data-field="wage"></div>
         <div class="staff-field"><label>hrs/wk</label><input type="number" value="${s.hours}" min="5" max="40" step="1" data-idx="${i}" data-field="hours"></div>
+      </div>
+      <div class="staff-shift">
+        <div class="staff-field" style="flex:1"><label>Shift start</label><input type="time" value="${s.shiftStart||'07:00'}" data-idx="${i}" data-field="shiftStart"></div>
+        <div class="staff-shift-sep">→</div>
+        <div class="staff-field" style="flex:1"><label>Shift end</label><input type="time" value="${s.shiftEnd||'15:00'}" data-idx="${i}" data-field="shiftEnd"></div>
+        <div class="staff-shift-dur" id="dur-${i}"></div>
       </div>
       <div class="staff-cost">${fmt(cost)}/mo</div>`;
     list.appendChild(div);
   });
+
+  S.staff.forEach((s, i) => {
+    const el = $(`dur-${i}`);
+    if (el) el.textContent = shiftDuration(s.shiftStart, s.shiftEnd);
+  });
+
   list.querySelectorAll('[data-field]').forEach(el => {
     el.addEventListener('input', e => {
       const { idx, field } = e.target.dataset;
-      S.staff[idx][field] = field === 'role' ? e.target.value : Number(e.target.value);
-      render();
+      const strFields = ['role', 'shiftStart', 'shiftEnd'];
+      S.staff[Number(idx)][field] = strFields.includes(field) ? e.target.value : Number(e.target.value);
+      saveState(); render();
     });
   });
   list.querySelectorAll('.staff-remove').forEach(btn => {
     btn.addEventListener('click', e => {
       S.staff.splice(Number(e.target.dataset.idx), 1);
-      render();
+      saveState(); render();
     });
   });
 }
 
 function addStaff() {
-  S.staff.push({ role: 'New Role', count: 1, wage: 16, hours: 25 });
-  render();
+  S.staff.push({ role: 'New Role', count: 1, wage: 16, hours: 25, shiftStart: '07:00', shiftEnd: '15:00' });
+  saveState(); render();
 }
 
+// ── Wire sliders ──────────────────────────────────────────
 function wire(id, key) {
-  const el = $(id); if (!el) return;
-  el.addEventListener('input', () => { S[key] = Number(el.value); render(); });
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    S[key] = Number(el.value);
+    saveState();
+    render();
+    if (['mktSocial','mktGoogle','mktInfluencer','mktPrint','mktLoyalty'].includes(key)) renderMarketing();
+  });
+}
+function stepSlider(id, delta) {
+  const el = $(id);
+  const newVal = Math.min(Number(el.max), Math.max(Number(el.min), parseFloat((Number(el.value) + delta).toFixed(4))));
+  el.value = newVal;
+  const sKeyMap = {
+    cups:'cups', ticket:'ticket', hoursOpen:'hoursOpen', daysWeek:'daysWeek',
+    cogs:'cogs', royalty:'royalty', ccFee:'ccFee', ccPct:'ccPct',
+    insurance:'insurance', utils:'utils', mkt:'mkt', misc:'misc',
+    mktSocial:'mktSocial', mktGoogle:'mktGoogle', mktInfluencer:'mktInfluencer',
+    mktPrint:'mktPrint', mktLoyalty:'mktLoyalty',
+    sqft:'sqft', baseRent:'baseRent', nnn:'nnn',
+    loanAmt:'loanAmt', loanRate:'loanRate', loanYears:'loanYears',
+  };
+  const lsKeyMap = {
+    loanCashAvail:'cashAvail', loanCommitPct:'commitPct',
+  };
+  if (sKeyMap[id]) {
+    S[sKeyMap[id]] = newVal;
+    saveState();
+    render();
+    if (['mktSocial','mktGoogle','mktInfluencer','mktPrint','mktLoyalty'].includes(sKeyMap[id])) renderMarketing();
+  }
+  else if (lsKeyMap[id]) { LS[lsKeyMap[id]] = newVal; renderLoanTab(); }
 }
 
-wire('totalSqft',       'totalSqft');
-wire('baseRent',        'baseRent');
-wire('nnn',             'nnn');
-wire('loanAmt',         'loanAmt');
-wire('loanRate',        'loanRate');
-wire('loanYears',       'loanYears');
-wire('coffeeCups',      'coffeeCups');
-wire('coffeeTicket',    'coffeeTicket');
-wire('coffeeHoursOpen', 'coffeeHoursOpen');
-wire('coffeeDaysWeek',  'coffeeDaysWeek');
-wire('coffeeCOGS',      'coffeeCOGS');
-wire('coffeeRoyalty',   'coffeeRoyalty');
-wire('coffeeUtils',     'coffeeUtils');
-wire('coffeeMisc',      'coffeeMisc');
+wire('sqft',     'sqft');
+wire('baseRent', 'baseRent');
+wire('nnn',      'nnn');
+wire('loanAmt',  'loanAmt');
+wire('loanRate', 'loanRate');
+wire('loanYears','loanYears');
+wire('cups',     'cups');
+wire('ticket',   'ticket');
+wire('hoursOpen','hoursOpen');
+wire('daysWeek', 'daysWeek');
+wire('cogs',     'cogs');
+wire('royalty',  'royalty');
+wire('ccFee',    'ccFee');
+wire('ccPct',    'ccPct');
+wire('utils',    'utils');
+wire('insurance','insurance');
+wire('mkt',      'mkt');
+wire('misc',     'misc');
+wire('mktSocial',     'mktSocial');
+wire('mktGoogle',     'mktGoogle');
+wire('mktInfluencer', 'mktInfluencer');
+wire('mktPrint',      'mktPrint');
+wire('mktLoyalty',    'mktLoyalty');
 
+// ── Tab nav ───────────────────────────────────────────────
 document.querySelectorAll('nav button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     $('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'loan') renderLoanTab();
+    if (btn.dataset.tab === 'marketing') renderMarketing();
   });
 });
 
+// ── Marketing render ──────────────────────────────────────
+function renderMarketing() {
+  const items = [
+    ['mktSocial',     'Social media ads'],
+    ['mktGoogle',     'Google / local ads'],
+    ['mktInfluencer', 'Influencer / collabs'],
+    ['mktPrint',      'Print / flyers / events'],
+    ['mktLoyalty',    'Loyalty / promo discounts'],
+  ];
+  // Update labels
+  items.forEach(([key, label]) => {
+    const el = $(key + 'Label');
+    if (el) el.textContent = '$' + Number(S[key]).toLocaleString();
+  });
+  // Sync mkt total back to S.mkt so P&L stays in sync
+  S.mkt = items.reduce((sum, [k]) => sum + (S[k] || 0), 0);
+
+  const total = S.mkt;
+  $('mktTotal').textContent = '$' + total.toLocaleString();
+
+  // Summary rows
+  $('mktSummaryRows').innerHTML = items.map(([key, label]) =>
+    `<div class="pl-row"><span class="pl-label">${label}</span><span class="pl-value" style="font-family:'DM Mono',monospace;color:var(--gold-dim)">$${Number(S[key]).toLocaleString()}</span></div>`
+  ).join('');
+
+  // % of revenue note
+  const rev = S.cups * S.ticket * (S.daysWeek / 7) * 30.4;
+  const pctRev = rev > 0 ? ((total / rev) * 100).toFixed(1) : '0.0';
+  $('mktPctRev').textContent = `${pctRev}% of monthly revenue`;
+}
+
+// ── Persistence ───────────────────────────────────────────
+const STORAGE_KEY = 'coffee-calc-v1';
+const SCALAR_KEYS = ['sqft','baseRent','nnn','loanAmt','loanRate','loanYears','cups','ticket','hoursOpen','daysWeek','cogs','royalty','ccFee','ccPct','utils','insurance','mkt','misc','mktSocial','mktGoogle','mktInfluencer','mktPrint','mktLoyalty'];
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+  try {
+    const p = new URLSearchParams();
+    SCALAR_KEYS.forEach(k => p.set(k, S[k]));
+    p.set('st', JSON.stringify(S.staff));
+    history.replaceState(null, '', window.location.pathname + '?' + p.toString());
+  } catch(e) {}
+}
+
+function loadState() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has('sqft')) {
+    SCALAR_KEYS.forEach(k => { if (urlParams.has(k)) S[k] = Number(urlParams.get(k)); });
+    if (urlParams.has('st')) try { S.staff = JSON.parse(urlParams.get('st')); } catch(e) {}
+    syncSliders(); return;
+  }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+    const p = JSON.parse(saved);
+    Object.keys(p).forEach(k => { if (k in S) S[k] = p[k]; });
+    syncSliders();
+  } catch(e) {}
+}
+
+function syncSliders() {
+  SCALAR_KEYS.forEach(k => { const el = $(k); if (el) el.value = S[k]; });
+}
+
+function copyShareLink() {
+  const p = new URLSearchParams();
+  SCALAR_KEYS.forEach(k => p.set(k, S[k]));
+  p.set('st', JSON.stringify(S.staff));
+  const url = window.location.origin + window.location.pathname + '?' + p.toString();
+  try {
+    navigator.clipboard.writeText(url).then(showToast);
+  } catch(e) {
+    const ta = document.createElement('textarea');
+    ta.value = url; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function showToast() {
+  const t = $('shareToast');
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2500);
+}
+
+// ── Init ──────────────────────────────────────────────────
+loadState();
 render();
+wireLoanTab();
 </script>
 </body>
 </html>
